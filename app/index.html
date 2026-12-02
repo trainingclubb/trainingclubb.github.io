@@ -2727,20 +2727,20 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 html.ui43-panel #toast.toast{left:calc(50% + 100px)}
 @media (prefers-reduced-motion:reduce){#toast.toast.show,#toast.toast.out{animation:none}}
 /* v88 · confirmar dentro de la app */
-#tcconf{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483100;display:grid;place-items:center;padding:20px;background:rgba(5,6,5,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s ease}
-#tcconf.on{opacity:1}#tcconf.fuera{opacity:0}
-#tcconf .tcc{width:min(380px,100%);box-sizing:border-box;padding:22px 20px 18px;border-radius:22px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 70px -20px rgba(0,0,0,.7);text-align:center;transform:translateY(10px) scale(.96);transition:transform .35s cubic-bezier(.2,1.25,.3,1)}
+#tcconf,#tcconf-x{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483100;display:grid;place-items:center;padding:20px;background:rgba(5,6,5,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s ease}
+#tcconf.on{opacity:1}#tcconf-x{opacity:0;pointer-events:none}#tcconf-x .tcc{transform:translateY(6px) scale(.98)}
+#tcconf .tcc,#tcconf-x .tcc{width:min(380px,100%);box-sizing:border-box;padding:22px 20px 18px;border-radius:22px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 70px -20px rgba(0,0,0,.7);text-align:center;transform:translateY(10px) scale(.96);transition:transform .35s cubic-bezier(.2,1.25,.3,1)}
 #tcconf.on .tcc{transform:none}
-#tcconf .tcci{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 12px;border-radius:15px;background:color-mix(in srgb,var(--teal,#24C9A7) 16%,transparent);color:var(--teal,#24C9A7)}
-#tcconf .tcci.mal{background:color-mix(in srgb,var(--bad,#ef4444) 15%,transparent);color:var(--bad,#ef4444)}
-#tcconf .tcci svg{width:24px;height:24px}
-#tcconf p{margin:0 0 18px;font-size:15px;font-weight:700;line-height:1.4}
-#tcconf .tccb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#tcconf button{border:0;border-radius:13px;padding:12px 10px;font:700 14px var(--body);cursor:pointer;transition:transform .18s cubic-bezier(.2,1.4,.3,1),filter .18s}
+#tcconf .tcci,#tcconf-x .tcci{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 12px;border-radius:15px;background:color-mix(in srgb,var(--teal,#24C9A7) 16%,transparent);color:var(--teal,#24C9A7)}
+#tcconf .tcci.mal,#tcconf-x .tcci.mal{background:color-mix(in srgb,var(--bad,#ef4444) 15%,transparent);color:var(--bad,#ef4444)}
+#tcconf .tcci svg,#tcconf-x .tcci svg{width:24px;height:24px}
+#tcconf p,#tcconf-x p{margin:0 0 18px;font-size:15px;font-weight:700;line-height:1.4}
+#tcconf .tccb,#tcconf-x .tccb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tcconf button,#tcconf-x button{border:0;border-radius:13px;padding:12px 10px;font:700 14px var(--body);cursor:pointer;transition:transform .18s cubic-bezier(.2,1.4,.3,1),filter .18s}
 #tcconf button:active{transform:scale(.96)}#tcconf button:hover{filter:brightness(1.07)}
-#tcconf .tccno{background:var(--future);color:var(--ink);border:1px solid var(--line)}
-#tcconf .tccsi{background:var(--grad);color:#06110e}
-#tcconf .tccsi.mal{background:var(--bad,#ef4444);color:#fff}
+#tcconf .tccno,#tcconf-x .tccno{background:var(--future);color:var(--ink);border:1px solid var(--line)}
+#tcconf .tccsi,#tcconf-x .tccsi{background:var(--grad);color:#06110e}
+#tcconf .tccsi.mal,#tcconf-x .tccsi.mal{background:var(--bad,#ef4444);color:#fff}
 #tcconf button:focus-visible{outline:2px solid var(--teal,#24C9A7);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#tcconf,#tcconf .tcc{transition:none}}
 
@@ -7493,27 +7493,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('.chsend.mic'); 
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CHREC){ e.stopImmediatePropagation(); chRecParar(false) } },true);
 addEventListener('resize',()=>{ if(CHREC) chRecPintar() });
 addEventListener('pagehide',()=>chRecParar(false));
-/* v88 · confirmar con una tarjeta de la app. confirm() responde «no» al toque, muestra la tarjeta y, si tocás «Sí»,
-   repite el mismo toque: esa vez confirm() responde «sí». Si no hay un toque para repetir, usa el de siempre. */
-(()=>{ const nativo=window.confirm.bind(window); let ok=null;
-  const verbo=m=>{ const x=String(m).match(/^¿\s*(dar de baja|[a-záéíóúñ]+)/i); return x?x[1].toLowerCase():'' };
-  window.confirm=function(msg){ msg=String(msg??'');
-    if(ok===msg){ ok=null; return true }
-    const ev=window.event, el=ev&&ev.target;
-    if(!ev||!el||!el.isConnected||document.getElementById('tcconf')) return nativo(msg);
-    const tipo=ev.type, Ctor=ev.constructor, init={bubbles:true,cancelable:true,composed:true,clientX:ev.clientX,clientY:ev.clientY,button:ev.button||0,key:ev.key,code:ev.code};
-    const v=verbo(msg), peligro=/^(borrar|quitar|dar de baja|rechazar|anular|reiniciar|descartar|reemplazar|eliminar|cerrar)$/.test(v);
-    const back=document.activeElement, w=document.createElement('div'); w.id='tcconf'; w.setAttribute('role','alertdialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','tcconft');
-    w.innerHTML=`<div class="tcc"><span class="tcci ${peligro?'mal':''}" aria-hidden="true">${peligro?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6"/><path d="M12 16.6v.1"/><circle cx="12" cy="12" r="9.5"/></svg>'}</span>
-      <p id="tcconft"></p><div class="tccb"><button type="button" class="tccno">Cancelar</button><button type="button" class="tccsi ${peligro?'mal':''}">${v?'Sí, '+v:'Sí, seguir'}</button></div></div>`;
-    w.querySelector('p').textContent=msg; document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add('on'));
-    const fin=si=>{ document.removeEventListener('keydown',tec,true); w.classList.remove('on'); w.classList.add('fuera'); setTimeout(()=>w.remove(),220);
-      try{ back&&back.isConnected&&back.focus({preventScroll:true}) }catch(x){}
-      if(si&&el.isConnected){ ok=msg; try{ el.dispatchEvent(tipo==='click'?new MouseEvent('click',init):new Ctor(tipo,init)) }finally{ ok=null } } };
-    const tec=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fin(false) } else if(e.key==='Tab'){ const b=[...w.querySelectorAll('button')]; const i=b.indexOf(document.activeElement); e.preventDefault(); b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus() } };
-    w.addEventListener('click',e=>{ e.stopPropagation(); if(e.target===w||e.target.closest('.tccno')) fin(false); else if(e.target.closest('.tccsi')) fin(true) });
-    document.addEventListener('keydown',tec,true); setTimeout(()=>{ try{ w.querySelector(peligro?'.tccno':'.tccsi').focus({preventScroll:true}) }catch(x){} },30);
-    return false } })();
+
 /* v86 · app, no página: en el celu no se agranda con dos dedos ni con doble toque, y mantener apretado no abre el menú del navegador */
 (()=>{ const tactil=matchMedia('(hover:none) and (pointer:coarse)'); const libre=t=>t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.cpv');
   ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
@@ -8387,26 +8367,27 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 let ULTB=null, CONFOK=null;
 document.addEventListener('click',e=>{ULTB=e.target&&e.target.closest?e.target.closest('button'):null},true);
 function preguntar(msg,el){
-  const v=document.getElementById('tcask'); if(v) v.remove();
+  const v=document.getElementById('tcconf'); if(v) v.remove();
   if(!document.getElementById('tcask-css')){const st=document.createElement('style');st.id='tcask-css';
     st.textContent='#tcask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6)}#tcask .ab{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)}#tcask p{margin:0 0 18px;line-height:1.45;font-size:15px}#tcask .ar{display:flex;gap:10px}#tcask .ar .btn{flex:1}';
     document.head.appendChild(st)}
   const back=el&&el.isConnected?el:null;
   const sig=el?el.outerHTML.replace(/>[\s\S]*$/,'>'):'', bid=el&&el.id;
-  const w=document.createElement('div'); w.id='tcask'; w.setAttribute('role','alertdialog'); w.setAttribute('aria-modal','true');
-  w.innerHTML='<div class="ab"><p></p><div class="ar"><button type="button" class="btn ghost" data-ask="0">Cancelar</button><button type="button" class="btn" data-ask="1">Sí, seguir</button></div></div>';
+  const vx=String(msg).match(/^¿\s*(dar de baja|[a-záéíóúñ]+)/i), vb=vx?vx[1].toLowerCase():'', peligro=/^(borrar|quitar|dar de baja|rechazar|anular|reiniciar|descartar|reemplazar|eliminar|cerrar)$/.test(vb);
+  const w=document.createElement('div'); w.id='tcconf'; w.setAttribute('role','alertdialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','tcconft');
+  w.innerHTML=`<div class="tcc"><span class="tcci ${peligro?'mal':''}" aria-hidden="true">${peligro?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6"/><path d="M12 16.6v.1"/><circle cx="12" cy="12" r="9.5"/></svg>'}</span><p id="tcconft"></p><div class="tccb"><button type="button" class="tccno" data-ask="0">Cancelar</button><button type="button" class="tccsi ${peligro?'mal':''}" data-ask="1">${vb?'Sí, '+vb:'Sí, seguir'}</button></div></div>`;
   w.querySelector('p').textContent=msg;
-  const fin=ok=>{ document.removeEventListener('keydown',tec,true); w.remove();
+  const fin=ok=>{ document.removeEventListener('keydown',tec,true); w.classList.remove('on'); w.classList.add('fuera'); w.id='tcconf-x'; setTimeout(()=>w.remove(),220);
     if(!ok){ if(back&&back.isConnected) try{back.focus()}catch(x){} return }
     let t=el&&el.isConnected?el:null;
     if(!t&&bid) t=document.getElementById(bid);
     if(!t&&sig) t=[...document.querySelectorAll('button')].find(x=>x.outerHTML.replace(/>[\s\S]*$/,'>')===sig)||null;
     if(!t) return toast('No se pudo completar. Probá de nuevo.');
     CONFOK=msg; try{ t.click() }finally{ CONFOK=null } };
-  const tec=e=>{ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(false)} };
+  const tec=e=>{ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(false)} else if(e.key==='Tab'){ const b=[...w.querySelectorAll('button')], i=b.indexOf(document.activeElement); e.preventDefault(); b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus() } };
   w.addEventListener('click',e=>{ e.stopPropagation(); const k=e.target.closest('[data-ask]'); if(k) fin(k.dataset.ask==='1'); else if(e.target===w) fin(false) });
   document.addEventListener('keydown',tec,true);
-  document.body.appendChild(w); try{ w.querySelector('[data-ask="1"]').focus() }catch(x){}
+  document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add('on')); try{ w.querySelector(peligro?'[data-ask="0"]':'[data-ask="1"]').focus({preventScroll:true}) }catch(x){}
 }
 window.confirm=function(msg){ msg=String(msg); if(CONFOK===msg){ CONFOK=null; return true } preguntar(msg,ULTB); return false };
 document.addEventListener('click',e=>{
