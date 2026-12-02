@@ -6631,7 +6631,7 @@ const c1xFecha=c=>{try{return new Date(c).toLocaleDateString('es-AR',{day:'2-dig
 function c1xChatFn(){ if(!puedeP('chat')) return ()=>false; if(esAdmin()) return ()=>true;
   const ks=new Set(Object.values(DB.socios).filter(s=>PRO&&s.rutinaProfe===PRO.dni).map(chK)); return k=>ks.has(k) }
 function c1xAutor(m){ let a=String((m&&m.autor)||'').trim(); if(!a||a==='Tu profe') a=PROFE; return /^prof\.?\s/i.test(a)?a:'Prof. '+a }
-function c1xFoto(a){ const n=String(a||'').replace(/^prof\.?\s*/i,'').trim().toLowerCase(); if(!n) return null;
+function c1xFoto(a){ const n=String(a||'').replace(/^prof(?:\.|esora?)?\s+/i,'').trim().toLowerCase(); if(!n) return null;
   let L=S.view==='socio'?profesPub():(S.profes&&S.profes.length?S.profes:[]); if(!L.length&&!CLOUD) L=profesLS();
   const p=L.find(x=>c1xNom(x).toLowerCase()===n)||L.find(x=>String(x.nombre||'').toLowerCase()===n); return p&&p.foto||null }
 function c1xBau(m,mio,prim,yo){ if(!prim) return '';
@@ -7010,7 +7010,7 @@ const profeNom=s=>{ const p=s&&profeDe(s.rutinaProfe); return p?p.nombre:PROFE }
 const profeGym=s=>(s&&profeDe(s.rutinaProfe))||x42Dueno();
 /* con quién chatea el socio: el último profe que le escribió, si no el de su rutina, si no el dueño */
 function profeChat(){ const s=me(); let m=null; try{ const k=chK(s); m=MSGS.filter(x=>x.k===k&&x.de==='profe').pop() }catch(e){}
-  if(m&&m.autor){ const n=c1xAutor(m).replace(/^prof\.?\s*/i,'').trim(); return {nombre:n||PROFE,foto:c1xFoto(m.autor)} }
+  if(m&&m.autor){ const n=c1xAutor(m).replace(/^prof(?:\.|esora?)?\s+/i,'').trim(); return {nombre:n||PROFE,foto:c1xFoto(m.autor)} }
   return profeGym(s) }
 /* Inicio: el que solo hace funcional ve sus días y la próxima clase */
 function x42FunCard(){ const d=c2FunDias(), hoy=TODAY.getDay(); let k=1; while(k<8&&!d.includes((hoy+k)%7)) k++;
@@ -8143,7 +8143,7 @@ async function sugEnviar(txt){ txt=String(txt||'').trim(); if(txt.length<3){toas
   try{ const r=await sb.rpc('enviar_sugerencia',{p_texto:txt}); if(r.error) throw r.error; return true }catch(e){ toast(errTxt(e)||'No se pudo mandar. Probá de nuevo.'); return false } }
 const CHIPS=[['💪','¿Me podés cambiar la rutina?'],['🤕','Tengo una molestia, ¿qué hago?'],['📅','Hoy no voy a poder ir'],['💳','Tengo una consulta sobre la cuota'],['🥗','¿Me das un consejo de alimentación?']];
 const ICO_CHAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20.5l1.6-4.4A8.2 8.2 0 0 1 3 11.5 8.6 8.6 0 0 1 12 3a8.6 8.6 0 0 1 9 8.5z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" stroke-width="2.8"/></svg>';
-function chatSocioUI(modo){ const k=chK(me()), L=MSGS.filter(m=>m.k===k).map(m=>Object.assign({},m,{nuevo:false})), pn=c1xCab(L).n.replace(/^prof\.?\s*/i,'').split(' ')[0], dr=S.chatDraft||'';
+function chatSocioUI(modo){ const k=chK(me()), L=MSGS.filter(m=>m.k===k).map(m=>Object.assign({},m,{nuevo:false})), pn=c1xCab(L).n.replace(/^prof(?:\.|esora?)?\s+/i,'').split(' ')[0], dr=S.chatDraft||'';
   setTimeout(()=>{if(chKAct()===k&&$('#chatlist')?.dataset.abajo!=='0'){chAbajo();chMarcarLeido(k,'socio')}},30);
   return `<div class="chwrap ${modo}">
   <div class="chtop">${modo==='full'?`<button class="back" data-tab="${S.chBack||'inicio'}" aria-label="Volver">‹</button>`:'<span class="chgrab" aria-hidden="true"></span>'}
