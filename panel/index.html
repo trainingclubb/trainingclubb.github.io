@@ -3407,7 +3407,7 @@ const deuda=s=>s.plan?MES.reduce((n,_,i)=>n+(mesEstado(s,i)==='owed'?1:0),0):0;
 
 function toastTipo(m){ m=String(m||'');
   if(/^(poné|pone|no se|no |falta|elegí|elegi|completá|escrib|revis|solo |error|ese |esa |ya hay|tenés que|tiene que|primero|probá|el dni|ingres|cargá|agregá|ojo)/i.test(m)) return 'warn';
-  if(/guardad|listo|lista|✓|registrad|enviad|borrad|quitad|agregad|actualizad|anulad|en marcha|copiad|aprobad|publicad|cargad|hecho|mandad|descartad|reactivad|pausad|activad|cambiad|¡/i.test(m)) return 'ok';
+  if(/guardad|finalizad|completad|terminad|entrenaste|listo|lista|✓|registrad|enviad|borrad|quitad|agregad|actualizad|anulad|en marcha|copiad|aprobad|publicad|cargad|hecho|mandad|descartad|reactivad|pausad|activad|cambiad|¡/i.test(m)) return 'ok';
   return 'info' }
 const TOAST_ICO={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.6v.1"/></svg>',
