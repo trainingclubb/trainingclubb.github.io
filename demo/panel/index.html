@@ -2678,6 +2678,11 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 @media(max-width:760px){html.ui43-panel .ui43-content .ui43-sociostable tr.rowlink>td{border:0;border-radius:0;box-shadow:none}}
 
 /* UI43-CSS-END */
+/* v94 · horarios de la semana */
+.horarios .hsem .hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 2px;background:none;border:0;border-top:1px solid var(--line);font-size:13px;animation:none}
+.horarios .hsem .hrow b{white-space:nowrap}
+.horarios .hsem .hrow span{text-align:right;line-height:1.5}
+.horarios .hsem .hrow u{text-decoration:none;white-space:nowrap}
 
 /* v92 · horarios del gimnasio en el panel */
 .hrz .hrzm{margin:0;max-width:none;min-height:2.9em;line-height:1.45}
@@ -3495,7 +3500,7 @@ function horariosHtml(){const d=new Date(), dw=d.getDay(), hoy=cerrado(d)?[]:hor
   const linea=hoy.length?`<div class="hline" aria-hidden="true">${hoy.map(([a,b],i)=>`<i style="left:${pc(hm(a))}%;width:${(pc(hm(b))-pc(hm(a))).toFixed(2)}%;--i:${i}" class="${now>=hm(a)&&now<hm(b)?'on':''}"></i>`).join('')}
       ${hoy.slice(1).map(([a],i)=>hm(a)-hm(hoy[i][1])>0&&hm(a)-hm(hoy[i][1])<=60?`<b class="hgap" style="left:${pc(hm(hoy[i][1]))}%;width:${(pc(hm(a))-pc(hm(hoy[i][1]))).toFixed(2)}%"></b>`:'').join('')}
       ${now>=I&&now<=F?`<em class="hnow" style="left:${pc(now)}%"></em>`:''}</div><div class="hticks">${[0,1,2,3,4].map(i=>`<span>${(I+(F-I)/4*i)/60}</span>`).join('')}</div>`:'';
-  const semana=[1,2,3,4,5,6,0].map(k=>`<div class="hrow ${k===dw?'hoy':''}"><b>${DIAS[k]}</b><span>${horario()[k].length?horario()[k].map(([a,b])=>hhmm(a)+' a '+hhmm(b)).join(' · '):'<em>Cerrado</em>'}</span></div>`).join('');
+  const semana=[1,2,3,4,5,6,0].map(k=>`<div class="hrow ${k===dw?'hoy':''}"><b>${DIAS[k]}</b><span>${horario()[k].length?horario()[k].map(([a,b])=>'<u>'+hhmm(a)+' a '+hhmm(b)+'</u>').join(' · '):'<em>Cerrado</em>'}</span></div>`).join('');
   return `<section class="card horarios"><div class="ttl"><b>Horarios</b><span class="hst ${g.abierto?'ok':''} ${g.pronto?'pronto':''}" id="hst"><i></i>${g.txt}</span></div>
     <p class="hhoy">Hoy ${DIAS[dw].toLowerCase()}: ${hoy.length?hoy.map(([a,b])=>`<span class="hseg">${hhmm(a)} a ${hhmm(b)}</span>`).join(''):'<span class="hseg cerr">cerrado</span>'}</p>
     <p class="hsub" id="hsub">${g.sub}</p>${linea}
