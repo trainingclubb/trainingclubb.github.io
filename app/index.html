@@ -2703,7 +2703,7 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 /* CHAT44-END */
 
 /* v84 · barra de la rutina con «X de N ejercicios» adentro (texto claro sobre el fondo, oscuro sobre lo hecho) */
-.prog.ola{height:22px}
+.prog2 .prog.ola{height:22px}
 .prog.ola .ptx{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;letter-spacing:.01em;color:var(--ink);pointer-events:none;white-space:nowrap}
 .prog.ola .ptx-on{color:#070807;transition:clip-path 1s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.prog.ola .ptx-on{transition:none}}
@@ -4969,7 +4969,7 @@ setInterval(()=>{
   if(reduceMotion){setRoll(document.getElementById('swtime'),fmtSW(swNow())); if(S.rest.run) setRoll(document.getElementById('resttime'),fmtR(restNow()))}
   if(S.rest.run){const r=restNow();
     if(r<=0&&tcbFinTarde()){}else if(r<=0){S.rest.run=false;S.rest.left=S.rest.total;S.rest.fin=S.rest.end;tcbGuardar(true);try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}
-      toast('¡Terminó el temporizador! A la próxima serie');campana('descanso');if(S.view==='socio')render()}}
+      toast('¡Terminó el descanso! A la próxima serie');campana('descanso');if(S.view==='socio')render()}}
   const hp=document.getElementById('hpill');
   if(hp){const on=S.sw.run||S.rest.run; hp.hidden=!on||S.tab==='rutina';
     if(on) hp.textContent=S.rest.run?'⏳ '+fmtR(restNow()):'⏱ '+fmtSW(swNow()).slice(0,5)}
