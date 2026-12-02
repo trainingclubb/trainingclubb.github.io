@@ -2678,6 +2678,48 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 
 /* UI43-CSS-END */
 
+/* v88 · horarios: todas las barras con gente se ven, un poco más finas */
+.hrsb i{max-width:22px;border-radius:7px 7px 4px 4px}
+.hrsb:not(.hay) i{height:3px;min-height:3px;opacity:.55;border-radius:3px;animation:none}
+.hrsb.hay i{background:var(--grad);opacity:.78}
+.hrsb.hay.hrstop i{opacity:1}
+.hrsb.pico i{box-shadow:0 0 0 2px var(--teal),0 8px 20px -6px rgba(36,201,167,.45)}
+.hrsb:not(.hay) span{display:none}
+/* v88 · avisos integrados: tarjeta con ícono, entra y sale suave */
+#toast.toast{display:flex;align-items:center;gap:10px;width:max-content;max-width:min(440px,calc(100% - 32px));box-sizing:border-box;padding:10px 16px 10px 10px;border-radius:16px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:13.5px;line-height:1.35;
+  box-shadow:0 18px 40px -14px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);z-index:2147483000}
+#toast.toast[hidden]{display:none}
+#toast .tic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--muted) 22%,transparent);color:var(--ink)}
+#toast .tic svg{width:14px;height:14px}
+#toast[data-k=ok] .tic{background:linear-gradient(135deg,#FCE024,#24C9A7);color:#06110e}
+#toast[data-k=warn] .tic{background:color-mix(in srgb,#F5A524 24%,transparent);color:#F5A524}
+#toast .ttx{min-width:0}
+#toast .mini{margin-left:4px;flex:none}
+#toast.toast.show{animation:toast88in .45s cubic-bezier(.2,1.25,.3,1) both}
+#toast.toast.out{animation:toast88out .3s ease both}
+@keyframes toast88in{from{opacity:0;transform:translate(-50%,12px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toast88out{to{opacity:0;transform:translate(-50%,8px) scale(.98)}}
+html.ui43-panel #toast.toast{left:calc(50% + 100px)}
+@media (prefers-reduced-motion:reduce){#toast.toast.show,#toast.toast.out{animation:none}}
+/* v88 · confirmar dentro de la app */
+#tcconf{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483100;display:grid;place-items:center;padding:20px;background:rgba(5,6,5,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s ease}
+#tcconf.on{opacity:1}#tcconf.fuera{opacity:0}
+#tcconf .tcc{width:min(380px,100%);box-sizing:border-box;padding:22px 20px 18px;border-radius:22px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 70px -20px rgba(0,0,0,.7);text-align:center;transform:translateY(10px) scale(.96);transition:transform .35s cubic-bezier(.2,1.25,.3,1)}
+#tcconf.on .tcc{transform:none}
+#tcconf .tcci{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 12px;border-radius:15px;background:color-mix(in srgb,var(--teal,#24C9A7) 16%,transparent);color:var(--teal,#24C9A7)}
+#tcconf .tcci.mal{background:color-mix(in srgb,var(--bad,#ef4444) 15%,transparent);color:var(--bad,#ef4444)}
+#tcconf .tcci svg{width:24px;height:24px}
+#tcconf p{margin:0 0 18px;font-size:15px;font-weight:700;line-height:1.4}
+#tcconf .tccb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tcconf button{border:0;border-radius:13px;padding:12px 10px;font:700 14px var(--body);cursor:pointer;transition:transform .18s cubic-bezier(.2,1.4,.3,1),filter .18s}
+#tcconf button:active{transform:scale(.96)}#tcconf button:hover{filter:brightness(1.07)}
+#tcconf .tccno{background:var(--future);color:var(--ink);border:1px solid var(--line)}
+#tcconf .tccsi{background:var(--grad);color:#06110e}
+#tcconf .tccsi.mal{background:var(--bad,#ef4444);color:#fff}
+#tcconf button:focus-visible{outline:2px solid var(--teal,#24C9A7);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#tcconf,#tcconf .tcc{transition:none}}
+
 /* v86 · audio como en WhatsApp: mantener, soltar para mandar, deslizar arriba para dejarlo grabando */
 .chsend.mic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chrech{display:none;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;transition:transform .08s linear}
@@ -3331,7 +3373,16 @@ function lanzarAviso(){
 }
 const deuda=s=>s.plan?MES.reduce((n,_,i)=>n+(mesEstado(s,i)==='owed'?1:0),0):0;
 
-function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600)}
+function toastTipo(m){ m=String(m||'');
+  if(/^(poné|pone|no se|no |falta|elegí|elegi|completá|escrib|revis|solo |error|ese |esa |ya hay|tenés que|tiene que|primero|probá|el dni|ingres|cargá|agregá|ojo)/i.test(m)) return 'warn';
+  if(/guardad|listo|lista|✓|registrad|enviad|borrad|quitad|agregad|actualizad|anulad|en marcha|copiad|aprobad|publicad|cargad|hecho|mandad|descartad|reactivad|pausad|activad|cambiad|¡/i.test(m)) return 'ok';
+  return 'info' }
+const TOAST_ICO={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.6v.1"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 11v6"/><path d="M12 6.9v.1"/></svg>'};
+function toast(msg){const t=$('#toast'),k=toastTipo(msg);t.dataset.k=k;t.innerHTML=`<i class="tic" aria-hidden="true">${TOAST_ICO[k]}</i><span class="ttx"></span>`;t.querySelector('.ttx').textContent=msg;
+  t.setAttribute('role',k==='warn'?'alert':'status');t.hidden=false;t.classList.remove('show','out');void t.offsetWidth;t.classList.add('show');
+  clearTimeout(toast._t);clearTimeout(toast._o);toast._o=setTimeout(()=>t.classList.add('out'),2900);toast._t=setTimeout(()=>{t.hidden=true;t.classList.remove('out')},3200)}
 
 const ICONS={
   inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
@@ -4103,7 +4154,7 @@ function toastDeshacer(accion){
  toast('Serie guardada');
  const t=$('#toast'), b=document.createElement('button');
  b.type='button';b.className='mini';b.textContent='Deshacer';b.onclick=()=>{b.disabled=true;accion()};
- t.append(' ',b);clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,7000);
+ t.append(b);clearTimeout(toast._t);clearTimeout(toast._o);toast._o=setTimeout(()=>t.classList.add('out'),6700);toast._t=setTimeout(()=>{t.hidden=true;t.classList.remove('out')},7000);
 }
 function discosPorLado(total,barra){
  let resto100=Math.round((total-barra)*50);
@@ -6101,6 +6152,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.76',t:'Avisos más prolijos',items:[['🔔','Los avisos y las confirmaciones ahora son parte del panel, ya no la ventanita de Windows.'],['📊','En «Horarios con más gente» se ven todas las barras.'],['⬇️','La actualización está en el menú de la izquierda, y siempre te lleva directo a la última versión.']]},
   {v:'1.1.75',t:'Audios como en WhatsApp y letra nueva',items:[['🎤','Mantené apretado el micrófono para grabar y soltá para mandar. Deslizá para arriba y queda grabando solo; a la izquierda, se cancela.'],['📱','La app ya no se agranda ni selecciona texto sin querer: se siente como una app.'],['🔤','Letra nueva, más linda y fácil de leer.'],['💳','«Pausar o dar de baja mi cuota» está en Inicio, en tu cuota.']]},
   {v:'1.1.74',t:'Vuelve el temporizador',items:[['⏳','Volvió el temporizador al lado del cronómetro.'],['⏱','Tocá «Descanso» en un ejercicio y el temporizador arranca solo con ese tiempo.'],['📊','La barra de tu rutina te dice cuántos ejercicios hiciste de los que te tocan.']]},
   {v:'1.1.73',t:'Gastos del gimnasio',items:[['📊','Nueva sección Gastos en el panel: cargás alquiler, luz, agua, internet y más, y ves cuánto entró, cuánto salió y cuánto quedó cada mes.'],['📈','Gráfico de los últimos 6 meses y en qué se fue la plata.']]},
@@ -7404,6 +7456,27 @@ document.addEventListener('click',e=>{ const b=e.target.closest('.chsend.mic'); 
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CHREC){ e.stopImmediatePropagation(); chRecParar(false) } },true);
 addEventListener('resize',()=>{ if(CHREC) chRecPintar() });
 addEventListener('pagehide',()=>chRecParar(false));
+/* v88 · confirmar con una tarjeta de la app. confirm() responde «no» al toque, muestra la tarjeta y, si tocás «Sí»,
+   repite el mismo toque: esa vez confirm() responde «sí». Si no hay un toque para repetir, usa el de siempre. */
+(()=>{ const nativo=window.confirm.bind(window); let ok=null;
+  const verbo=m=>{ const x=String(m).match(/^¿\s*(dar de baja|[a-záéíóúñ]+)/i); return x?x[1].toLowerCase():'' };
+  window.confirm=function(msg){ msg=String(msg??'');
+    if(ok===msg){ ok=null; return true }
+    const ev=window.event, el=ev&&ev.target;
+    if(!ev||!el||!el.isConnected||document.getElementById('tcconf')) return nativo(msg);
+    const tipo=ev.type, Ctor=ev.constructor, init={bubbles:true,cancelable:true,composed:true,clientX:ev.clientX,clientY:ev.clientY,button:ev.button||0,key:ev.key,code:ev.code};
+    const v=verbo(msg), peligro=/^(borrar|quitar|dar de baja|rechazar|anular|reiniciar|descartar|reemplazar|eliminar|cerrar)$/.test(v);
+    const back=document.activeElement, w=document.createElement('div'); w.id='tcconf'; w.setAttribute('role','alertdialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','tcconft');
+    w.innerHTML=`<div class="tcc"><span class="tcci ${peligro?'mal':''}" aria-hidden="true">${peligro?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6"/><path d="M12 16.6v.1"/><circle cx="12" cy="12" r="9.5"/></svg>'}</span>
+      <p id="tcconft"></p><div class="tccb"><button type="button" class="tccno">Cancelar</button><button type="button" class="tccsi ${peligro?'mal':''}">${v?'Sí, '+v:'Sí, seguir'}</button></div></div>`;
+    w.querySelector('p').textContent=msg; document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add('on'));
+    const fin=si=>{ document.removeEventListener('keydown',tec,true); w.classList.remove('on'); w.classList.add('fuera'); setTimeout(()=>w.remove(),220);
+      try{ back&&back.isConnected&&back.focus({preventScroll:true}) }catch(x){}
+      if(si&&el.isConnected){ ok=msg; try{ el.dispatchEvent(tipo==='click'?new MouseEvent('click',init):new Ctor(tipo,init)) }finally{ ok=null } } };
+    const tec=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fin(false) } else if(e.key==='Tab'){ const b=[...w.querySelectorAll('button')]; const i=b.indexOf(document.activeElement); e.preventDefault(); b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus() } };
+    w.addEventListener('click',e=>{ e.stopPropagation(); if(e.target===w||e.target.closest('.tccno')) fin(false); else if(e.target.closest('.tccsi')) fin(true) });
+    document.addEventListener('keydown',tec,true); setTimeout(()=>{ try{ w.querySelector(peligro?'.tccno':'.tccsi').focus({preventScroll:true}) }catch(x){} },30);
+    return false } })();
 /* v86 · app, no página: en el celu no se agranda con dos dedos ni con doble toque, y mantener apretado no abre el menú del navegador */
 (()=>{ const tactil=matchMedia('(hover:none) and (pointer:coarse)'); const libre=t=>t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.cpv');
   ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
@@ -7786,7 +7859,7 @@ function hrsCuerpo(p){const {c,n}=hrsDatos(p);let a=6,b=22;c.forEach((v,h)=>{if(
   const pico=top[0];
   const resumen=n?`<div class="hrsres"><div><b class="num">${pico}:00</b><span>hora pico · ${c[pico]} ${c[pico]===1?'entrada':'entradas'}</span></div><div><b class="num">${fr?fr.h+' a '+(fr.h+2)+' h':'—'}</b><span>franja con más gente${fr?' · '+fr.v:''}</span></div><div><b class="num">${n}</b><span>${n===1?'entrada con horario':'entradas con horario'}</span></div></div>`
     :`<div class="hrsres hrsvac"><span>${p==='dia'?'Hoy todavía nadie registró su entrada.':'Todavía no hay entradas con horario en este período.'} Las horas se cuentan desde que el socio toca «Vine hoy al gym».</span></div>`;
-  const barras=[];for(let h=a;h<=b;h++){const v=c[h];barras.push(`<div class="hrsb ${top.includes(h)?'hrstop':''} ${h===pico&&n?'pico':''}" style="--hh:${v/max};--i:${h-a}" title="${h}:00 a ${h+1}:00 · ${v} ${v===1?'entrada':'entradas'}"><span class="num">${v||''}</span><i></i><small class="num">${h}</small></div>`)}
+  const barras=[];for(let h=a;h<=b;h++){const v=c[h];barras.push(`<div class="hrsb ${v?'hay':''} ${top.includes(h)?'hrstop':''} ${h===pico&&n?'pico':''}" style="--hh:${v/max};--i:${h-a}" title="${h}:00 a ${h+1}:00 · ${v} ${v===1?'entrada':'entradas'}"><span class="num">${v||''}</span><i></i><small class="num">${h}</small></div>`)}
   return resumen+`<div class="hrschart" role="img" aria-label="Entradas por hora">${barras.join('')}</div>`}
 function hrsHtml(){const p=S.hrsP||'semana',i=HRS_P.findIndex(x=>x[0]===p);
   return `<section class="panel hrsp" id="hrs"><div class="panelhead"><h2>Horarios con más gente</h2><div class="hrstabs" role="group" aria-label="Período" style="--i:${i}">${HRS_P.map(([k,t])=>`<button type="button" data-hrs="${k}" aria-pressed="${k===p}">${t}</button>`).join('')}<span class="hrsind" aria-hidden="true"></span></div></div>
