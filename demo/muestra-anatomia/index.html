@@ -207,8 +207,7 @@ function drawAnat(a,t,nom,M){
   /* pierna: tendón claro de base, vientres musculares rojos con fibras, short encima y el músculo que trabaja arriba de todo */
   const pierna=(cad,rod,pie,pun,atras)=>{ const MS=atras?AP.musA:AP.mus, RJ=atras?AP.rojoA:AP.rojo; let h='', top='';
     const fem=FR?null:aLado(cad,rod,pie,bk), qd=fem&&[-fem[0],-fem[1]], k=FR?0:.18, ad0=FR?null:aLado(rod,pie,pun,fc), gm=ad0&&[-ad0[0],-ad0[1]];
-    h+=aTubo(cad,rod,W.mu,AP.ten)+aTubo(rod,pie,W.pi*.9,AP.ten);
-    h+=aVientre(cad,rod,W.mu*.96,.06,.86,null,0,MS,MS[3])+aVientre(rod,pie,W.pi*.92,.08,.62,gm,FR?0:.12,MS,MS[3]);
+    const PL=atras?AP.pielA:AP.piel; h+=aTubo(cad,rod,W.mu,PL)+aTubo(rod,pie,W.pi,PL);
     h+=aTubo(cad,fzMix(cad,rod,M?.42:.5),W.mu+1.5,AP.short);
     if(MU.has('cuad')) top+=aGlow(cad,rod,W.mu*.82,.12,.86,qd,k)+aVientre(cad,rod,W.mu*.82,.12,.86,qd,k,RJ,RJ[3]);
     if(MU.has('femoral')) top+=aGlow(cad,rod,W.mu*.8,.14,.86,fem,k)+aVientre(cad,rod,W.mu*.8,.14,.86,fem,k,RJ,RJ[3]);
@@ -217,9 +216,7 @@ function drawAnat(a,t,nom,M){
     h+=top+(pun?aTubo(pie,pun,3.3,AP.zapa):aEsf(pie,2.4,AP.zapa)); return h };
   const brazo=(hom,cod,mun,atras)=>{ const MS=atras?AP.musA:AP.mus, RJ=atras?AP.rojoA:AP.rojo; let h='';
     const bi=FR?null:aLado(hom,cod,mun,fc), tr=bi&&[-bi[0],-bi[1]], k=FR?0:.18;
-    h+=aTubo(hom,cod,W.br,AP.ten)+aTubo(cod,mun,W.an,AP.ten);
-    h+=aVientre(hom,cod,W.br*.95,.04,.84,null,0,MS,MS[3])+aVientre(cod,mun,W.an*.95,.06,.6,null,0,MS,MS[3]);
-    h+=aEsf(fzMix(hom,cod,.08),W.br*.72,MS);
+    const PL=atras?AP.pielA:AP.piel; h+=aTubo(hom,cod,W.br,PL)+aTubo(cod,mun,W.an,PL)+aEsf(fzMix(hom,cod,.08),W.br*.66,PL);
     if(MU.has('biceps')) h+=aGlow(hom,cod,W.br*.8,.14,.82,bi,k)+aVientre(hom,cod,W.br*.8,.14,.82,bi,k,RJ,RJ[3]);
     if(MU.has('triceps')) h+=aGlow(hom,cod,W.br*.8,.12,.82,tr,k)+aVientre(hom,cod,W.br*.8,.12,.82,tr,k,RJ,RJ[3]);
     if(MU.has('antebrazo')) h+=aGlow(cod,mun,W.an*.85,.08,.6,null,0)+aVientre(cod,mun,W.an*.85,.08,.6,null,0,RJ,RJ[3]);
@@ -235,11 +232,10 @@ function drawAnat(a,t,nom,M){
   const tp=(f,x)=>fzAdd(n,[u,Ls*f],[wf,x]);
   const forma=(f0,f1,ex)=>{ const fs=[f0,...perfil.map(x=>x[0]).filter(f=>f>f0&&f<f1),f1]; const A=fs.map(f=>tp(f,(FR?(anch(f)[0]+anch(f)[1])/2:anch(f)[0])+(ex||0))), B=fs.map(f=>tp(f,-((FR?(anch(f)[0]+anch(f)[1])/2:anch(f)[1])+(ex||0))));
     return 'M'+A.map(fzPt).join(' L')+' L'+B.reverse().map(fzPt).join(' L')+'Z' };
-  g+=`<path d="${forma(0,1)}" fill="${AP.mus[1]}" stroke="${AP.mus[0]}" stroke-width=".9" stroke-linejoin="round"/>`;
-  /* fibras del torso: pecho en abanico, abdomen en cuadritos */
-  for(const k of [.08,.14,.2,.26,.32]) g+=aL(tp(k,FR?-3:-anch(k)[1]*.6),tp(k+.05,FR?3:anch(k)[0]*.85),AP.mus[3],.3,.45);
-  if(FR) for(const k of [.48,.6,.72]) g+=aL(tp(k,-2.2),tp(k,2.2),AP.mus[0],.4,.5); else for(const k of [.48,.6,.72]) g+=aL(tp(k,anch(k)[0]*.2),tp(k,anch(k)[0]*.95),AP.mus[0],.4,.5);
-  g+=`<path d="${forma(0,1)}" fill="none" stroke="${AP.mus[2]}" stroke-width=".8" opacity=".35" transform="translate(-.4 -.7)"/>`;
+  g+=`<path d="${forma(0,1)}" fill="${AP.piel[1]}" stroke="${AP.piel[0]}" stroke-width=".8" stroke-linejoin="round"/>`;
+  g+=`<path d="${forma(.03,.9,-1.6)}" fill="${AP.piel[2]}" opacity=".55" transform="translate(-.5 -.8)"/>`;
+  /* marcas suaves: línea del pecho y del abdomen */
+  if(!M){ if(FR) for(const k of [.34,.5,.64]) g+=aL(tp(k,-1.8),tp(k,1.8),AP.piel[0],.35,.35); else g+=aL(tp(.33,anch(.33)[0]*.25),tp(.36,anch(.33)[0]*.9),AP.piel[0],.4,.4) }
   if(M) g+=`<path d="${forma(.1,.42,.3)}" fill="${AP.top[1]}" stroke="${AP.top[0]}" stroke-width=".6"/>`;
   g+=`<path d="${forma(.84,1,.45)}" fill="${AP.short[1]}" stroke="${AP.short[0]}" stroke-width=".6"/>`;
   const A_=f=>anch(f)[0], B_=f=>anch(f)[1], R=AP.rojo;
