@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muestra lámina de anatomía</title>
+<meta name="claude:search" content="Muestra de animaciones de ejercicios de gimnasio en estilo lámina de anatomía: una persona con los músculos a la vista, el músculo que trabaja en rojo y una flecha amarilla del movimiento. Se puede cambiar entre hombre y mujer.">
+<style>
+/* VOICE: lámina de libro de anatomía, clara y técnica
+   IDEA: la página de un atlas de musculación
+   PICTURE: cada ejercicio animado en su lámina
+   COLOUR/TYPE: papel blanco, rojo músculo, amarillo flecha; Archivo
+   LAYOUT: grilla de láminas */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#141210);--ink:light-dark(#1d1a17,#f1ece5);--mut:light-dark(#6b645c,#a8a097);--card:light-dark(#fff,#1f1c19);--line:light-dark(#e2dcd3,#33302c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif}
+header{padding:28px max(5vw,16px) 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.05;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.seg{display:flex;gap:6px}.seg button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:#d9281e;border-color:#d9281e;color:#fff}
+main{padding:16px max(5vw,16px) 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;max-width:1240px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px}
+.lam{grid-column:2;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 40%,#ffffff,#f1ece4);overflow:hidden}
+.lam svg{width:100%;height:100%;display:block}
+.bar{grid-row:1/3;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--mut)}
+.bar i{flex:1;width:10px;border-radius:5px;background:linear-gradient(#e9a23b,#d9281e);position:relative;overflow:hidden}
+.bar i b{position:absolute;left:0;right:0;top:0;background:light-dark(#efe9e1,#2c2824)}
+.txt{grid-column:2}.txt h2{margin:0;font-size:18px;line-height:1.2}
+.txt p{margin:4px 0 0;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.txt p::before{content:"";width:10px;height:10px;border-radius:50%;background:#d9281e;flex:none}
+.gear{stroke:#3d4248;stroke-linecap:round;fill:none}.gearf{fill:#3d4248}.gear-s{stroke:#b9b1a6;stroke-linecap:round;fill:none}
+.plate{fill:#1f2226;stroke:#0d0f11;stroke-width:2.2}.cable{stroke:#8b8f94;stroke-width:1;stroke-dasharray:2 2}
+small.n{display:block;padding:0 max(5vw,16px) 24px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&display=swap"></head><body>
+<header><div><h1>Ejercicios como lámina de anatomía</h1><p>Muestra del estilo nuevo: los músculos a la vista, el que trabaja en rojo, la flecha amarilla marca hacia dónde va el movimiento.</p></div>
+<div class="seg" role="group" aria-label="Personaje"><button data-s="h" aria-pressed="true">Hombre</button><button data-s="m" aria-pressed="false">Mujer</button></div></header>
+<main id="g"></main><small class="n">Dibujado en código, propio de Training Club: no usa imágenes del libro.</small>
+<script>{
+/* ---------- Esqueletos animados (uno distinto por ejercicio) ---------- */
+const o=(b,x)=>Object.assign({},b,x);
+const ST={h:[51,22],n:[50,29],s:[50,33],p:[50,59],k:[51,76],f:[50,92],t:[57,93],e:[50,46],w:[51,58]};
+const up=(P,dy)=>Object.fromEntries(Object.entries(P).map(([k,v])=>[k,k==='t'?v:[v[0],v[1]-dy]]));
+const ANIM={
+ 'Press banca':{A:{h:[24,57],n:[29,60],s:[32,61],p:[60,62],k:[72,54],f:[80,90],t:[86,92],e:[26,70],w:[32,55]},B:{e:[33,47],w:[33,33]},eq:[['bench',20,66,66],['plate']]},
+ 'Remo con barra':{A:{h:[71,32],n:[66,36],s:[62,40],p:[40,57],k:[47,75],f:[43,92],t:[50,93],e:[63,54],w:[64,68]},B:{e:[52,47],w:[57,58]},eq:[['plate']]},
+ 'Press militar':{A:o(ST,{e:[43,41],w:[50,32]}),B:{e:[53,20],w:[52,7]},eq:[['plate']]},
+ 'Jalón al pecho':{A:{h:[49,27],n:[48,33],s:[48,37],p:[48,63],k:[64,63],f:[64,90],t:[71,92],e:[50,23],w:[50,10]},B:{e:[41,47],w:[50,34]},eq:[['seat',[[34,67],[62,67]]],['cable',50,0],['handle']]},
+ 'Curl bíceps':{A:o(ST,{e:[50,47],w:[52,61]}),B:{w:[60,38]},eq:[['db']]},
+ 'Sentadilla':{A:o(ST,{e:[42,40],w:[46,31]}),B:{h:[56,37],n:[53,43],s:[51,47],p:[35,70],k:[58,72],e:[43,55],w:[48,45]},eq:[['plate']]},
+ 'Peso muerto rumano':{A:o(ST,{e:[51,46],w:[53,59]}),B:{h:[73,34],n:[68,37],s:[64,41],p:[40,58],k:[47,76],e:[64,56],w:[64,71]},eq:[['plate']]},
+ 'Prensa':{A:{h:[17,45],n:[21,50],s:[24,54],p:[40,70],k:[50,50],f:[64,62],t:[66,56],e:[29,66],w:[37,72]},B:{k:[60,62],f:[80,50],t:[82,44]},eq:[['seat',[[12,42],[36,75],[56,75]]],['sled']]},
+ 'Estocadas':{A:o(ST,{k:[58,76],f:[62,92],t:[69,93],k2:[42,76],f2:[36,92],e:[51,46],w:[52,58]}),B:{h:[50,34],n:[49,41],s:[49,45],p:[49,71],k:[64,74],f:[64,92],k2:[40,87],f2:[28,90],e:[50,58],w:[51,70]},eq:[['db']]},
+ 'Gemelos':{A:o(ST,{e:[51,46],w:[52,58],f:[50,90]}),B:null,eq:[['db']]},
+ 'Hip thrust':{A:{h:[19,55],n:[24,57],s:[28,58],p:[46,78],k:[62,66],f:[66,92],t:[73,93],e:[37,69],w:[45,74]},B:{p:[48,57],k:[64,57],e:[38,61],w:[47,53]},eq:[['bench',6,30,63],['plate']]},
+ 'Dominadas asistidas':{A:{h:[52,19],n:[49,26],s:[48,30],e:[48,19],w:[50,8],p:[48,56],k:[46,72],f:[40,84],t:[45,89]},B:{h:[53,5],n:[49,12],s:[48,16],e:[39,22],p:[48,42],k:[46,58],f:[40,70],t:[45,75]},eq:[['hbar',30,70,8]]},
+ 'Fondos':{A:{h:[52,10],n:[51,17],s:[50,22],e:[50,31],w:[50,40],p:[50,48],k:[47,62],f:[40,72],t:[44,78]},B:{h:[54,22],n:[52,29],s:[50,34],e:[39,30],p:[49,60],k:[46,74],f:[39,84],t:[43,90]},eq:[['hbar',36,64,40]]},
+ 'Plancha':{A:{h:[21,67],n:[26,70],s:[30,72],e:[30,87],w:[42,88],p:[58,73],k:[72,79],f:[86,86],t:[88,92]},B:{p:[58,69],k:[72,77]},eq:[],dur:3200},
+ 'Rueda abdominal':{A:{h:[43,45],n:[47,50],s:[50,54],e:[47,68],w:[45,82],p:[62,68],k:[66,89],f:[84,90],t:[86,92]},B:{h:[27,73],n:[31,76],s:[35,78],e:[25,82],w:[16,84],p:[54,80]},eq:[['wheel']]}
+};
+ANIM['Gemelos'].B=up(ANIM['Gemelos'].A,6);
+ANIM['Plancha'].cara=-1; ANIM['Rueda abdominal'].cara=-1;   /* boca abajo: la cara y el pecho miran al piso */
+
+/* poses armadas por ángulos (0° = hacia abajo, 90° = hacia adelante, 180° = arriba), así las proporciones quedan bien */
+const DR=a=>[Math.sin(a*Math.PI/180),Math.cos(a*Math.PI/180)];
+const AD=(p,a,l)=>{const d=DR(a);return [p[0]+d[0]*l,p[1]+d[1]*l]};
+function fk(c){const p=c.p, dt=[Math.sin((c.tor||0)*Math.PI/180),-Math.cos((c.tor||0)*Math.PI/180)];
+  const n=[p[0]+dt[0]*30,p[1]+dt[1]*30], s=[n[0]-dt[0]*4,n[1]-dt[1]*4], h=[n[0]+dt[0]*7,n[1]+dt[1]*7];
+  const e=AD(s,c.ua,13), w=AD(e,c.fa,12), k=AD(p,c.th,17), f=AD(k,c.sh,16), R={h,n,s,p,k,f,e,w,t:AD(f,c.foot==null?90:c.foot,7)};
+  if(c.ua2!=null){R.s2=s;R.e2=AD(s,c.ua2,13);R.w2=AD(R.e2,c.fa2,12)}
+  if(c.th2!=null){R.k2=AD(p,c.th2,17);R.f2=AD(R.k2,c.sh2,16)}
+  return R}
+/* de frente: brazo derecho a la derecha de la pantalla; ángulo 0 = colgando, 90 = hacia el costado */
+function fr(c){const p=c.p||[50,59], n=[p[0],p[1]-30], h=[p[0],p[1]-37], s=[p[0]+7,p[1]-26], s2=[p[0]-7,p[1]-26];
+  const R={h,n,p,s,s2,k:c.k||[p[0]+5,p[1]+17],f:c.f||[p[0]+6,p[1]+33],k2:c.k2||[p[0]-5,p[1]+17],f2:c.f2||[p[0]-6,p[1]+33]};
+  if(c.e){R.e=c.e;R.w=c.w;R.e2=[2*p[0]-c.e[0],c.e[1]];R.w2=[2*p[0]-c.w[0],c.w[1]]}
+  else{const d1=DR(c.ua),d2=DR(c.fa); R.e=[s[0]+d1[0]*13,s[1]+d1[1]*13]; R.w=[R.e[0]+d2[0]*12,R.e[1]+d2[1]*12]; R.e2=[s2[0]-d1[0]*13,s2[1]+d1[1]*13]; R.w2=[R.e2[0]-d2[0]*12,R.e2[1]+d2[1]*12]}
+  return R}
+(()=>{
+  const PB=ANIM['Press banca'], JP=ANIM['Jalón al pecho'];
+  // press inclinado con mancuernas
+  const ia=fk({p:[46,73],tor:-52,ua:62,fa:165,th:84,sh:2}), ib=fk({p:[46,73],tor:-52,ua:142,fa:142,th:84,sh:2});
+  ANIM['Press inclinado']={A:ia,B:ib,eq:[['seat',[[ia.n[0]-6,ia.n[1]+1.5],[ia.p[0]-2,ia.p[1]+4.5],[ia.p[0]+12,ia.p[1]+4.5]]],['legs',[[ia.p[0]-3,ia.p[1]+4.5],[ia.p[0]+9,ia.p[1]+4.5]]],['db']]};
+  // press plano con mancuernas
+  ANIM['Press con mancuernas']={A:PB.A,B:{e:[33,47],w:[33,33]},eq:[['bench',20,66,66],['db']]};
+  // press francés (acostado): el codo queda fijo, se mueve el antebrazo
+  const fs0={h:[24,57],n:[29,60],s:[32,61],p:[60,62],k:[72,54],f:[80,90],t:[86,92]}, fe=AD(fs0.s,172,13);
+  ANIM['Press francés']={A:Object.assign({},fs0,{e:fe,w:AD(fe,-55,12)}),B:{e:fe,w:AD(fe,176,12)},eq:[['bench',20,66,66],['bar']]};
+  // tríceps en polea (de pie, la polea arriba adelante)
+  const te=AD(ST.s,8,13);
+  ANIM['Tríceps en polea']={A:o(ST,{e:te,w:AD(te,150,12)}),B:{w:AD(te,12,12)},eq:[['cable',64,2],['rope']]};
+  // tríceps tras nuca con polea (de espaldas a la polea, brazos arriba)
+  const ta=fk({p:[48,59],tor:14,ua:168,fa:-25,th:12,sh:-4,th2:-18,sh2:-8}), tb=fk({p:[48,59],tor:14,ua:168,fa:172,th:12,sh:-4,th2:-18,sh2:-8});
+  ANIM['Tríceps tras nuca']={A:ta,B:tb,eq:[['cable',14,30],['rope']]};
+  // vuelos laterales (de frente)
+  ANIM['Vuelos laterales']={A:fr({ua:12,fa:8}),B:fr({ua:86,fa:80}),eq:[['db'],['front']]};
+  // posteriores en polea (de frente, brazos cruzados → abiertos)
+  ANIM['Posteriores en polea']={A:fr({e:[52,40],w:[42,40]}),B:fr({ua:88,fa:90}),eq:[['cablex',8,10,92,10],['front']]};
+  // apertura en máquina (sentado, de frente: pec deck)
+  const pd={p:[50,64],k:[56,66],f:[57,92],k2:[44,66],f2:[43,92]};
+  ANIM['Apertura en máquina']={A:fr(Object.assign({},pd,{ua:88,fa:178})),B:fr(Object.assign({},pd,{e:[54,40],w:[53,27]})),eq:[['seat',[[36,68],[64,68]]],['pads'],['front']]};
+  // jalón con toma cerrada y unilateral
+  ANIM['Jalón toma cerrada']={A:JP.A,B:{e:[42,49],w:[49,37]},eq:[['seat',[[34,67],[62,67]]],['cable',50,0],['vbar']]};
+  ANIM['Jalón unilateral']={A:Object.assign({},JP.A,{s2:JP.A.s,e2:[52,46],w2:[60,56]}),B:{e:[42,47],w:[47,35]},eq:[['seat',[[34,67],[62,67]]],['cable',50,0],['grip']]};
+  // curl en banco Scott
+  const sa=fk({p:[44,75],tor:12,ua:48,fa:62,th:88,sh:3}), sb_=fk({p:[44,75],tor:12,ua:48,fa:172,th:88,sh:3});
+  ANIM['Curl en banco Scott']={A:sa,B:sb_,eq:[['seat',[[sa.p[0]-10,sa.p[1]+4],[sa.p[0]+6,sa.p[1]+4]]],['legs',[[sa.p[0]-2,sa.p[1]+4]]],['seat',[[sa.s[0]+1,sa.s[1]+8],[sa.e[0]+3,sa.e[1]+5]]],['legs',[[sa.e[0]+1,sa.e[1]+6]]],['bar']]};
+  // curl concentrado (sentado, codo en el muslo)
+  const ca=fk({p:[40,76],tor:38,ua:4,fa:2,th:90,sh:0}), cb=fk({p:[40,76],tor:38,ua:4,fa:150,th:90,sh:0});
+  ANIM['Curl concentrado']={A:ca,B:cb,eq:[['bench',22,50,80],['db']]};
+  // estocada búlgara (pie de atrás en el banco)
+  ANIM['Estocada búlgara']={A:o(ST,{p:[48,59],k:[54,76],f:[60,92],t:[67,93],k2:[40,73],f2:[29,79],e:[48,46],w:[49,58],h:[49,22],n:[48,29],s:[48,33]}),
+    B:{h:[48,34],n:[48,41],s:[48,45],p:[47,71],k:[62,75],f:[61,92],t:[68,93],k2:[39,87],f2:[29,79],e:[48,58],w:[49,70]},eq:[['bench',16,38,82],['db']]};
+  // remo con mancuerna en banco
+  const ra={h:[72,51],n:[65,53],s:[61.5,54],p:[36,58],k:[33,76],f:[33,92],t:[40,93],k2:[40,68],f2:[24,68],s2:[61.5,54],e2:[63,61],w2:[64,68],e:[61.5,67],w:[62,79]};
+  ANIM['Remo con mancuerna']={A:ra,B:{e:[51,49],w:[56,60]},eq:[['bench',20,70,70],['db']]};
+  // peso muerto (desde el piso)
+  ANIM['Peso muerto']={A:{h:[69,52],n:[63,55],s:[60,57],p:[36,67],k:[52,75],f:[48,92],t:[55,93],e:[60,70],w:[60,82]},B:o(ST,{e:[51,46],w:[52,59]}),eq:[['plate']]};
+  // curl martillo alternado y curl con barra parado
+  ANIM['Curl martillo']={A:o(ST,{e:[50,47],w:[52,59],s2:ST.s,e2:[49,46],w2:[49,58]}),B:{w:[61,39]},eq:[['dbv']]};
+  ANIM['Curl con barra']={A:o(ST,{e:[50,47],w:[52,60]}),B:{w:[60,38]},eq:[['bar']]};
+  // dominadas (sin asistencia)
+  ANIM['Dominadas']=ANIM['Dominadas asistidas'];
+  // curl isométrico: sostiene el codo a 90° con las dos mancuernas; solo un leve temblor de esfuerzo
+  ANIM['Curl isométrico']={A:o(ST,{e:[50,47],w:[62,47],s2:ST.s,e2:[49,46.5],w2:[61,46.5]}),B:{w:[62,46.2],w2:[61,45.7]},eq:[['db'],['hold']],dur:900};
+})();
+for(const a of new Set(Object.values(ANIM))) if(a&&!a.__m){a.B=o(a.A,a.B);a.__m=1}
+/* running: zancada de perfil (va y vuelve con un vaivén continuo, no con el tempo de las series) */
+const RUNA={A:fk({p:[48,61],tor:14,ua:-48,fa:35,ua2:58,fa2:150,th:52,sh:8,th2:-30,sh2:-100}),B:fk({p:[48,61],tor:14,ua:58,fa:150,ua2:-48,fa2:35,th:-30,sh:-100,th2:52,sh2:8,foot:-20}),eq:[],dur:820,cyc:1};
+
+const ln=(a,b,c='bone',w)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" class="${c}"${w?` stroke-width="${w}"`:''}/>`;
+const ci=(p,r,c)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" class="${c}"/>`;
+/* v76 · el personaje con cuerpo: piel, remera y short (hombre) o top y calzas con colita (mujer); los mismos movimientos de siempre */
+const fzMix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+const fzRot=(v,g)=>{ const c=Math.cos(g),s=Math.sin(g); return [v[0]*c-v[1]*s,v[0]*s+v[1]*c] };
+const fzAdd=(p,...vs)=>vs.reduce((a,[v,k])=>[a[0]+v[0]*k,a[1]+v[1]*k],p);
+const fzPt=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+const ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const tempo=ph=>ph<.38?ez(ph/.38):ph<.5?1:ph<.92?1-ez((ph-.5)/.42):0;
+
+/* estilo «lámina de anatomía»: persona con los músculos a la vista, el que trabaja en rojo vivo, flecha amarilla del movimiento */
+const AN_MUS=[
+ [/press franc|tr[ií]ceps/i,['triceps']],[/fondos/i,['pecho','triceps']],
+ [/flexiones|press banca|press inclinado|press con mancuernas|apertura/i,['pecho']],[/pullover/i,['espalda','pecho']],
+ [/femoral/i,['femoral']],[/curl martillo/i,['biceps','antebrazo']],[/curl|b[ií]ceps/i,['biceps']],
+ [/remo al ment|encogimiento/i,['trapecio','hombro']],[/press militar|vuelos|elevaci[oó]n(es)? (frontal|lateral)|posteriores|hombro/i,['hombro']],
+ [/remo erg/i,['espalda','cuad']],[/remo|jal[oó]n|dominada|espalda/i,['espalda']],[/peso muerto rumano/i,['femoral','gluteo']],
+ [/hiperextens|lumbar/i,['lumbar','gluteo']],[/peso muerto/i,['gluteo','femoral','lumbar']],[/hip thrust|patada de gl|patada lateral|abductor|gl[uú]te/i,['gluteo']],
+ [/aductor/i,['aductor']],[/sentadilla|estocada|step/i,['cuad','gluteo']],[/prensa|cu[aá]driceps/i,['cuad']],[/gemelo|soga|pantorrilla/i,['gemelo']],
+ [/plancha|rueda|crunch|abdom|elevaci[oó]n de (piernas|rodillas)|mountain/i,['abdomen']],[/^__run$|bicicleta|cinta|jumping|burpee|correr|running|trote/i,['cuad','gemelo']]];
+const AN_TXT={pecho:'Pectoral mayor',espalda:'Dorsal ancho',hombro:'Deltoides',biceps:'Bíceps braquial',triceps:'Tríceps braquial',antebrazo:'Antebrazo',trapecio:'Trapecio',abdomen:'Recto abdominal',cuad:'Cuádriceps',femoral:'Isquiotibiales',gluteo:'Glúteo mayor',gemelo:'Gemelos',lumbar:'Lumbares',aductor:'Aductores'};
+const anMus=n=>{ for(const [r,m] of AN_MUS) if(r.test(n||'')) return m; return [] };
+const AF=v=>v.toFixed(1);
+const aL=(a,b,col,w,op)=>`<line x1="${AF(a[0])}" y1="${AF(a[1])}" x2="${AF(b[0])}" y2="${AF(b[1])}" stroke="${col}" stroke-width="${w.toFixed(2)}" stroke-linecap="round"${op?` opacity="${op}"`:''}/>`;
+/* paletas: borde, base, luz, brillo */
+const AP={piel:['#9c6248','#dca184','#efc0a4','#f9dccb'],pielA:['#7f4d38','#b98168','#cf9a80','#e2b8a2'],
+  mus:['#6e241d','#b4503f','#cf7564','#eaa596'],musA:['#57201a','#93412f','#ab5a49','#c27f70'],
+  rojo:['#6a0c08','#dc2a1f','#ff5b45','#ffb4a6'],rojoA:['#560c08','#b8241b','#d84536','#ec8b7e'],
+  ten:['#a98f78','#e6d5c3','#f3e8dc','#fffaf4'],short:['#16181b','#2b2f35','#3d424a','#565c66'],top:['#8f959c','#e9ecef','#f8f9fa','#ffffff'],zapa:['#9aa1a8','#f1f3f5','#ffffff','#ffffff']};
+function aTubo(A,B,w,c){ const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1; let nx=-dy/L,ny=dx/L; if(nx*-.45+ny*-.89<0){nx=-nx;ny=-ny}
+  const sh=k=>[[A[0]+nx*w*k,A[1]+ny*w*k],[B[0]+nx*w*k,B[1]+ny*w*k]], h1=sh(.17), h2=sh(.27);
+  return aL(A,B,c[0],w+.9)+aL(A,B,c[1],w)+aL(h1[0],h1[1],c[2],w*.42)+aL(h2[0],h2[1],c[3],w*.12) }
+/* fibras: rayitas a lo largo del músculo */
+function aFib(A,B,w,col,op){ const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L; let h='';
+  for(const k of [-.28,-.06,.16,.34]){ const a=fzMix(A,B,.1+Math.abs(k)*.2), b=fzMix(A,B,.92-Math.abs(k)*.2); h+=aL([a[0]+nx*w*k,a[1]+ny*w*k],[b[0]+nx*w*k,b[1]+ny*w*k],col,.32,op||.6) } return h }
+function aLado(A,B,C,fb){ const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L; let d=C?nx*(C[0]-B[0])+ny*(C[1]-B[1]):0; if(Math.abs(d)<1.2) d=nx*fb[0]+ny*fb[1]; return d>=0?[nx,ny]:[-nx,-ny] }
+/* vientre muscular (relajado o el que trabaja) */
+function aVientre(A,B,w,f0,f1,v,k,pal,fib){ const a=fzMix(A,B,f0),b=fzMix(A,B,f1),o=v?[v[0]*w*k,v[1]*w*k]:[0,0],a2=[a[0]+o[0],a[1]+o[1]],b2=[b[0]+o[0],b[1]+o[1]];
+  return aTubo(a2,b2,w,pal)+aFib(a2,b2,w,fib) }
+function aGlow(A,B,w,f0,f1,v,k){ const a=fzMix(A,B,f0),b=fzMix(A,B,f1),o=v?[v[0]*w*k,v[1]*w*k]:[0,0]; return aL([a[0]+o[0],a[1]+o[1]],[b[0]+o[0],b[1]+o[1]],'#ff3b2b',w+3.2,.18) }
+function aElip(c,u,rx,ry,pal,glow){ const rot=` transform="rotate(${(Math.atan2(u[1],u[0])*180/Math.PI-90).toFixed(1)} ${AF(c[0])} ${AF(c[1])})"`, m=Math.min(rx,ry);
+  const el=(cx,cy,x,y,f,ex)=>`<ellipse cx="${AF(cx)}" cy="${AF(cy)}" rx="${Math.max(.1,x).toFixed(2)}" ry="${Math.max(.1,y).toFixed(2)}"${rot} fill="${f}"${ex||''}/>`;
+  let h=(glow?el(c[0],c[1],rx+1.6,ry+1.6,'#ff3b2b',' opacity=".2"'):'')+el(c[0],c[1],rx,ry,pal[1],` stroke="${pal[0]}" stroke-width=".55"`)+el(c[0]-.45*m*.3,c[1]-.89*m*.3,rx*.62,ry*.66,pal[2],' opacity=".85"');
+  /* fibras a lo largo del óvalo */
+  const ang=Math.atan2(u[1],u[0]), ux=Math.cos(ang),uy=Math.sin(ang), px=-uy,py=ux;
+  for(const k of [-.5,-.17,.17,.5]){ const off=k*rx, len=ry*Math.sqrt(1-k*k)*.85; h+=aL([c[0]+px*off-ux*len,c[1]+py*off-uy*len],[c[0]+px*off+ux*len,c[1]+py*off+uy*len],pal[3],.3,.55) }
+  return h }
+const aEsf=(c,r,pal)=>`<circle cx="${AF(c[0])}" cy="${AF(c[1])}" r="${r.toFixed(2)}" fill="${pal[1]}" stroke="${pal[0]}" stroke-width=".6"/><circle cx="${AF(c[0]-r*.28)}" cy="${AF(c[1]-r*.32)}" r="${(r*.5).toFixed(2)}" fill="${pal[2]}" opacity=".8"/>`;
+/* flecha amarilla: sigue el recorrido de la parte que más se mueve, corrida hacia afuera del cuerpo */
+function aFlecha(a){ const P0=a.F?a.F(0):a.A, P1=a.F?a.F(1):a.B; let best=null,bd=6;
+  for(const j of ['w','f','h','k','p','e']){ if(!P0[j]||!P1[j]) continue; const d=Math.hypot(P1[j][0]-P0[j][0],P1[j][1]-P0[j][1]); if(d>bd){bd=d;best=j} }
+  if(!best) return '';
+  const pts=[]; for(let i=0;i<=10;i++){ const t=i/10; let p; if(a.F) p=a.F(t)[best]; else p=[P0[best][0]+(P1[best][0]-P0[best][0])*t,P0[best][1]+(P1[best][1]-P0[best][1])*t]; pts.push(p) }
+  const c=fzMix(P0.n,P0.p,.5), m=pts[5], dx=pts[10][0]-pts[0][0], dy=pts[10][1]-pts[0][1], L=Math.hypot(dx,dy)||1; let nx=-dy/L, ny=dx/L;
+  if(nx*(m[0]-c[0])+ny*(m[1]-c[1])<0){nx=-nx;ny=-ny}
+  const off=best==='w'||best==='h'?8:7, Q=pts.slice(2,9).map(p=>[p[0]+nx*off,p[1]+ny*off]); if(Q.length<2) return '';
+  const e=Q[Q.length-1], pv=Q[Q.length-2], ex=e[0]-pv[0], ey=e[1]-pv[1], el=Math.hypot(ex,ey)||1, ux=ex/el, uy=ey/el;
+  const tip=[e[0]+ux*3.2,e[1]+uy*3.2], l=[e[0]-uy*3.2,e[1]+ux*3.2], r=[e[0]+uy*3.2,e[1]-ux*3.2];
+  const d='M'+Q.map(p=>AF(p[0])+' '+AF(p[1])).join(' L');
+  return `<g opacity=".92"><path d="${d}" fill="none" stroke="#b88a00" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/><path d="${d}" fill="none" stroke="#f7c81e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M${AF(tip[0])} ${AF(tip[1])} L${AF(l[0])} ${AF(l[1])} L${AF(r[0])} ${AF(r[1])}Z" fill="#f7c81e" stroke="#b88a00" stroke-width=".5"/></g>` }
+
+function drawAnat(a,t,nom,M){
+  const P=a.F?a.F(t):{}; if(!a.F) for(const k in a.A){const A=a.A[k],B=a.B[k]||A;P[k]=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]}
+  if(!a.__an) a.__an=new Set(anMus(nom)); const MU=a.__an, FR=a.eq.some(q=>q[0]==='front');
+  let g=`<line x1="4" y1="94" x2="96" y2="94" stroke="#d9d3ca" stroke-width="1.2"/><ellipse cx="${AF(P.p[0])}" cy="94.6" rx="17" ry="2.4" fill="rgba(60,40,20,.16)"/>`;
+  for(const q of a.eq){
+    if(q[0]==='bench') g+=ln([q[1],q[3]],[q[2],q[3]],'gear-s',5)+ln([q[1]+3,q[3]],[q[1]+3,94],'gear-s',2.5)+ln([q[2]-3,q[3]],[q[2]-3,94],'gear-s',2.5);
+    if(q[0]==='seat') g+=`<polyline points="${q[1].map(p=>p.join(',')).join(' ')}" class="gear-s" stroke-width="5"/>`;
+    if(q[0]==='hbar') g+=ln([q[1],q[3]],[q[2],q[3]],'gear',3.5);
+    if(q[0]==='cable') g+=ci([q[1],q[2]+3],3,'gear')+ln([q[1],q[2]+3],P.w,'cable');
+    if(q[0]==='cablex') g+=ci([q[1],q[2]],3,'gear')+ci([q[3],q[4]],3,'gear')+ln([q[1],q[2]],P.w,'cable')+ln([q[3],q[4]],P.w2,'cable');
+    if(q[0]==='legs') for(const L of q[1]) g+=ln(L,[L[0],94],'gear-s',2.5);
+    if(q[0]==='bg') g+=q[1](P,t);
+  }
+  const W=M?{mu:7.2,pi:5.3,br:4.6,an:3.9,ma:2.2,cu:3.6}:{mu:7.4,pi:5.6,br:5.7,an:4.6,ma:2.5,cu:4.4};
+  const n=P.n,p=P.p,dx=p[0]-n[0],dy=p[1]-n[1],Ls=Math.hypot(dx,dy)||1,u=[dx/Ls,dy/Ls],w=[-u[1],u[0]];
+  const hv=[P.h[0]-n[0],P.h[1]-n[1]],hl=Math.hypot(hv[0],hv[1])||1,upv=[hv[0]/hl,hv[1]/hl],MI=a.cara===-1?-1:1,fc=[-upv[1]*MI,upv[0]*MI],bk=[-fc[0],-fc[1]];
+  const lado=(w[0]*fc[0]+w[1]*fc[1])>=0?1:-1, wf=[w[0]*lado,w[1]*lado];
+  /* pierna: tendón claro de base, vientres musculares rojos con fibras, short encima y el músculo que trabaja arriba de todo */
+  const pierna=(cad,rod,pie,pun,atras)=>{ const MS=atras?AP.musA:AP.mus, RJ=atras?AP.rojoA:AP.rojo; let h='', top='';
+    const fem=FR?null:aLado(cad,rod,pie,bk), qd=fem&&[-fem[0],-fem[1]], k=FR?0:.18, ad0=FR?null:aLado(rod,pie,pun,fc), gm=ad0&&[-ad0[0],-ad0[1]];
+    h+=aTubo(cad,rod,W.mu,AP.ten)+aTubo(rod,pie,W.pi*.9,AP.ten);
+    h+=aVientre(cad,rod,W.mu*.96,.06,.86,null,0,MS,MS[3])+aVientre(rod,pie,W.pi*.92,.08,.62,gm,FR?0:.12,MS,MS[3]);
+    h+=aTubo(cad,fzMix(cad,rod,M?.42:.5),W.mu+1.5,AP.short);
+    if(MU.has('cuad')) top+=aGlow(cad,rod,W.mu*.82,.12,.86,qd,k)+aVientre(cad,rod,W.mu*.82,.12,.86,qd,k,RJ,RJ[3]);
+    if(MU.has('femoral')) top+=aGlow(cad,rod,W.mu*.8,.14,.86,fem,k)+aVientre(cad,rod,W.mu*.8,.14,.86,fem,k,RJ,RJ[3]);
+    if(MU.has('aductor')) top+=aGlow(cad,rod,W.mu*.7,.1,.7,null,0)+aVientre(cad,rod,W.mu*.7,.1,.7,null,0,RJ,RJ[3]);
+    if(MU.has('gemelo')) top+=aGlow(rod,pie,W.pi*.85,.08,.56,gm,FR?0:.2)+aVientre(rod,pie,W.pi*.85,.08,.56,gm,FR?0:.2,RJ,RJ[3]);
+    h+=top+(pun?aTubo(pie,pun,3.3,AP.zapa):aEsf(pie,2.4,AP.zapa)); return h };
+  const brazo=(hom,cod,mun,atras)=>{ const MS=atras?AP.musA:AP.mus, RJ=atras?AP.rojoA:AP.rojo; let h='';
+    const bi=FR?null:aLado(hom,cod,mun,fc), tr=bi&&[-bi[0],-bi[1]], k=FR?0:.18;
+    h+=aTubo(hom,cod,W.br,AP.ten)+aTubo(cod,mun,W.an,AP.ten);
+    h+=aVientre(hom,cod,W.br*.95,.04,.84,null,0,MS,MS[3])+aVientre(cod,mun,W.an*.95,.06,.6,null,0,MS,MS[3]);
+    h+=aEsf(fzMix(hom,cod,.08),W.br*.72,MS);
+    if(MU.has('biceps')) h+=aGlow(hom,cod,W.br*.8,.14,.82,bi,k)+aVientre(hom,cod,W.br*.8,.14,.82,bi,k,RJ,RJ[3]);
+    if(MU.has('triceps')) h+=aGlow(hom,cod,W.br*.8,.12,.82,tr,k)+aVientre(hom,cod,W.br*.8,.12,.82,tr,k,RJ,RJ[3]);
+    if(MU.has('antebrazo')) h+=aGlow(cod,mun,W.an*.85,.08,.6,null,0)+aVientre(cod,mun,W.an*.85,.08,.6,null,0,RJ,RJ[3]);
+    if(MU.has('hombro')) h+=`<circle cx="${AF(fzMix(hom,cod,.1)[0])}" cy="${AF(fzMix(hom,cod,.1)[1])}" r="${(W.br*.95).toFixed(2)}" fill="#ff3b2b" opacity=".18"/>`+aEsf(fzMix(hom,cod,.1),W.br*.78,RJ);
+    return h+aEsf(mun,W.ma,AP.piel) };
+  if(P.k2&&!FR) g+=pierna(P.p,P.k2,P.f2,null,1);
+  if(P.e2&&!FR) g+=brazo(P.s2||P.s,P.e2,P.w2,1);
+  if(FR&&P.k2) g+=pierna(P.p,P.k2,P.f2,null);
+  g+=pierna(P.p,P.k,P.f,P.t);
+  /* torso: músculo a la vista con fibras; ella con top deportivo */
+  const perfil=M?[[0,4.2,4.2],[.24,5.2,4.6],[.6,4.1,4],[.98,5.6,5.6]]:[[0,4.6,4.6],[.28,5.9,5.3],[.62,5,4.8],[.98,5.3,5.3]];
+  const anch=f=>{ let i=perfil.findIndex(x=>x[0]>=f); if(i<=0){ const z=perfil[i<0?perfil.length-1:0]; return [z[1],z[2]] } const A=perfil[i-1],B=perfil[i],k=(f-A[0])/(B[0]-A[0]); return [A[1]+(B[1]-A[1])*k,A[2]+(B[2]-A[2])*k] };
+  const tp=(f,x)=>fzAdd(n,[u,Ls*f],[wf,x]);
+  const forma=(f0,f1,ex)=>{ const fs=[f0,...perfil.map(x=>x[0]).filter(f=>f>f0&&f<f1),f1]; const A=fs.map(f=>tp(f,(FR?(anch(f)[0]+anch(f)[1])/2:anch(f)[0])+(ex||0))), B=fs.map(f=>tp(f,-((FR?(anch(f)[0]+anch(f)[1])/2:anch(f)[1])+(ex||0))));
+    return 'M'+A.map(fzPt).join(' L')+' L'+B.reverse().map(fzPt).join(' L')+'Z' };
+  g+=`<path d="${forma(0,1)}" fill="${AP.mus[1]}" stroke="${AP.mus[0]}" stroke-width=".9" stroke-linejoin="round"/>`;
+  /* fibras del torso: pecho en abanico, abdomen en cuadritos */
+  for(const k of [.08,.14,.2,.26,.32]) g+=aL(tp(k,FR?-3:-anch(k)[1]*.6),tp(k+.05,FR?3:anch(k)[0]*.85),AP.mus[3],.3,.45);
+  if(FR) for(const k of [.48,.6,.72]) g+=aL(tp(k,-2.2),tp(k,2.2),AP.mus[0],.4,.5); else for(const k of [.48,.6,.72]) g+=aL(tp(k,anch(k)[0]*.2),tp(k,anch(k)[0]*.95),AP.mus[0],.4,.5);
+  g+=`<path d="${forma(0,1)}" fill="none" stroke="${AP.mus[2]}" stroke-width=".8" opacity=".35" transform="translate(-.4 -.7)"/>`;
+  if(M) g+=`<path d="${forma(.1,.42,.3)}" fill="${AP.top[1]}" stroke="${AP.top[0]}" stroke-width=".6"/>`;
+  g+=`<path d="${forma(.84,1,.45)}" fill="${AP.short[1]}" stroke="${AP.short[0]}" stroke-width=".6"/>`;
+  const A_=f=>anch(f)[0], B_=f=>anch(f)[1], R=AP.rojo;
+  if(FR){
+    if(MU.has('pecho')) for(const sg of [1,-1]) g+=aElip(tp(.24,2.6*sg),u,2.8,Ls*.12,R,1);
+    if(MU.has('abdomen')) g+=aElip(tp(.6,0),u,2.4,Ls*.17,R,1);
+    if(MU.has('espalda')) for(const sg of [1,-1]) g+=aElip(tp(.4,4.1*sg),u,1.6,Ls*.17,R,1);
+    if(MU.has('trapecio')) for(const sg of [1,-1]) g+=aElip(tp(.03,2.8*sg),[u[1],-u[0]],1.5,2.5,R,1);
+    if(MU.has('lumbar')) g+=aElip(tp(.84,0),u,2.4,Ls*.06,R,1);
+    if(MU.has('gluteo')) for(const sg of [1,-1]) g+=aElip(tp(.98,2.4*sg),u,2.5,2.9,R,1);
+  } else {
+    if(MU.has('pecho')) g+=aElip(tp(.25,A_(.25)*.36),u,A_(.25)*.64,Ls*.15,R,1);
+    if(MU.has('abdomen')) g+=aElip(tp(.62,A_(.62)*.4),u,A_(.62)*.52,Ls*.18,R,1);
+    if(MU.has('espalda')) g+=aElip(tp(.36,-B_(.36)*.34),u,B_(.36)*.66,Ls*.22,R,1);
+    if(MU.has('trapecio')) g+=aElip(tp(.07,-B_(.07)*.3),u,B_(.07)*.62,Ls*.1,R,1);
+    if(MU.has('lumbar')) g+=aElip(tp(.8,-B_(.8)*.42),u,B_(.8)*.5,Ls*.1,R,1);
+    if(MU.has('gluteo')) g+=aElip(tp(.95,-B_(.95)*.55),u,3.9,4.6,R,1);
+  }
+  /* cuello, cabeza con pelo y cara de perfil */
+  g+=aTubo(n,fzMix(n,P.h,.6),W.cu,AP.piel);
+  const h=P.h, Rr=5.2, ang=Math.atan2(fc[1],fc[0]), at=(gr,r)=>[h[0]+Math.cos(ang+gr*MI)*(r||Rr+.5),h[1]+Math.sin(ang+gr*MI)*(r||Rr+.5)], D=Math.PI/180;
+  if(M&&!FR){ const b=at(-205*D,Rr*.9), tip=fzAdd(b,[fc,-3.2],[upv,-6.5]), sw=Math.sin(t*Math.PI)*1.2;
+    g+=`<path d="M${fzPt(b)} Q${fzPt(fzAdd(b,[fc,-4.5+sw],[upv,-1]))} ${fzPt(fzAdd(tip,[fc,sw]))}" stroke="#8a5a2b" stroke-width="3.6" stroke-linecap="round" fill="none"/>` }
+  if(M&&FR) for(const sg of [1,-1]){ const a0=fzAdd(h,[fc,4.6*sg],[upv,.5]); g+=aL(a0,fzAdd(a0,[fc,.8*sg],[upv,-7]),'#8a5a2b',3.2) }
+  g+=aEsf(h,Rr,AP.piel);
+  const capA=FR?-165*D:(M?-15*D:-28*D), capB=FR?-15*D:(M?-215*D:-208*D), p1=at(capA), p2=at(capB), ctl=fzAdd(h,[upv,M?1.4:2.2]);
+  g+=`<path d="M${fzPt(p1)} A${(Rr+.6).toFixed(1)} ${(Rr+.6).toFixed(1)} 0 ${FR?0:1} ${FR?1:(MI<0?1:0)} ${fzPt(p2)} Q${fzPt(ctl)} ${fzPt(p1)}Z" fill="${M?'#8a5a2b':'#4a2e1c'}"/>`;
+  if(FR){ for(const sg of [1,-1]) g+=`<circle cx="${AF(fzAdd(h,[fc,1.9*sg],[upv,.4])[0])}" cy="${AF(fzAdd(h,[fc,1.9*sg],[upv,.4])[1])}" r=".7" fill="#2a1a10"/>` }
+  else { const e=fzAdd(h,[fc,2.9],[upv,.5]); g+=`<circle cx="${AF(e[0])}" cy="${AF(e[1])}" r=".75" fill="#2a1a10"/>` }
+  if(FR&&P.e2) g+=brazo(P.s2||P.s,P.e2,P.w2);
+  g+=brazo(P.s,P.e,P.w);
+  for(const q of a.eq){
+    if(q[0]==='plate') g+=ln([P.w[0]-1,P.w[1]],[P.w[0]+1,P.w[1]],'gear',3)+ci(P.w,7,'plate');
+    const manos=FR&&P.w2?[P.w,P.w2]:[P.w];
+    if(q[0]==='db') for(const Wm of manos) g+=ln([Wm[0]-5,Wm[1]],[Wm[0]+5,Wm[1]],'gear',2)+ci([Wm[0]-5,Wm[1]],2.6,'gearf')+ci([Wm[0]+5,Wm[1]],2.6,'gearf');
+    if(q[0]==='dbv') g+=ln([P.w[0],P.w[1]-5],[P.w[0],P.w[1]+5],'gear',2)+ci([P.w[0],P.w[1]-5],2.6,'gearf')+ci([P.w[0],P.w[1]+5],2.6,'gearf');
+    if(q[0]==='bar') g+=ln([P.w[0]-1,P.w[1]],[P.w[0]+1,P.w[1]],'gear',3)+ci(P.w,4.5,'plate');
+    if(q[0]==='rope') g+=ln(P.w,[P.w[0]-2,P.w[1]+5],'gear',2.4)+ln(P.w,[P.w[0]+2,P.w[1]+5],'gear',2.4);
+    if(q[0]==='vbar') g+=`<polyline points="${P.w[0]-4},${P.w[1]+2} ${P.w[0]},${P.w[1]-2} ${P.w[0]+4},${P.w[1]+2}" class="gear" stroke-width="2.4"/>`;
+    if(q[0]==='grip') g+=ci(P.w,2.6,'gearf');
+    if(q[0]==='pads') for(const [E,Wm] of [[P.e,P.w],[P.e2,P.w2]]) if(E&&Wm) g+=ln(E,Wm,'gear',4.5);
+    if(q[0]==='handle') g+=ln([P.w[0]-9,P.w[1]],[P.w[0]+9,P.w[1]],'gear',3);
+    if(q[0]==='wheel') g+=ci([P.w[0],P.w[1]+4],5,'plate')+ci([P.w[0],P.w[1]+4],1.2,'gearf');
+    if(q[0]==='sled'){const vx=P.f[0]-P.k[0],vy=P.f[1]-P.k[1],m=Math.hypot(vx,vy)||1;const px=-vy/m*10,py=vx/m*10;
+      g+=ln([P.f[0]+px+vx/m*3,P.f[1]+py+vy/m*3],[P.f[0]-px+vx/m*3,P.f[1]-py+vy/m*3],'gear',5)}
+  }
+  return g+aFlecha(a) }
+
+const L=[['Press banca',8],['Jalón al pecho',9],['Curl bíceps',8],['Sentadilla',9],['Peso muerto rumano',8],['Vuelos laterales',7],['Tríceps en polea',8],['Hip thrust',9],['Gemelos',7],['Plancha',6]];
+let M=false;
+const g=document.getElementById('g');
+g.innerHTML=L.map(([k,v])=>`<div class="card"><div class="bar"><span>+</span><i><b style="height:${(10-v)*10}%"></b></i><span>${v}</span></div><div class="lam" data-k="${k}"><svg viewBox="0 0 100 100" role="img" aria-label="${k}"></svg></div><div class="txt"><h2>${k}</h2><p>${anMus(k).map(x=>AN_TXT[x]).join(' · ')}</p></div></div>`).join('');
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{M=b.dataset.s==='m';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const els=[...document.querySelectorAll('.lam')];
+function loop(ts){ for(const el of els){ const a=ANIM[el.dataset.k]; if(!a) continue; const dur=a.dur||2300, ph=(ts%dur)/dur, t=rm?1:tempo(ph); el.firstElementChild.innerHTML=drawAnat(a,t,el.dataset.k,M) } if(!rm) requestAnimationFrame(loop) }
+requestAnimationFrame(loop);
+}</script></body></html>
