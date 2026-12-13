@@ -5033,7 +5033,7 @@ function mrHuso(A,B,wm,f0,f1,v,k,inf){ wm*=1+(inf||0);
     return 'M'+s1.concat(s2).map(p=>mrF(p[0])+' '+mrF(p[1])).join(' L')+'Z' };
   const fib=(e,col,wd,op)=>`<polyline points="${c.slice(1,10).map(([x,y,r])=>mrF(x+nx*r*e)+','+mrF(y+ny*r*e)).join(' ')}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-linecap="round" opacity="${op}"/>`;
   const t0=fzMix(A,B,Math.max(-.2,f0-.09)),t1=fzMix(A,B,f1+.09), tw=Math.max(.6,wm*.22);
-  let h=`<path d="${pg(1.38,0)}" fill="#ff3b2b" opacity=".2"/>`
+  let h=`<path d="${pg(1.38,0)}" fill="#ff3b2b" opacity=".28"/>`
     +`<line x1="${mrF(t0[0]+o[0])}" y1="${mrF(t0[1]+o[1])}" x2="${mrF(a[0]+o[0])}" y2="${mrF(a[1]+o[1])}" stroke="#efe1cf" stroke-width="${tw.toFixed(2)}" stroke-linecap="round"/>`
     +`<line x1="${mrF(b[0]+o[0])}" y1="${mrF(b[1]+o[1])}" x2="${mrF(t1[0]+o[0])}" y2="${mrF(t1[1]+o[1])}" stroke="#efe1cf" stroke-width="${tw.toFixed(2)}" stroke-linecap="round"/>`
     +`<path d="${pg(1,0)}" fill="#c4261b" stroke="#5c0905" stroke-width=".5" stroke-linejoin="round"/>`
@@ -5042,16 +5042,16 @@ function mrHuso(A,B,wm,f0,f1,v,k,inf){ wm*=1+(inf||0);
   for(const e of [-.66,-.21,.21,.66]) h+=fib(e,'#ffb4a4',.26,.6);
   return h }
 function mrBrazo(MR,RB,hom,cod,mun,W){ if(!MR.size) return ''; const FR=RB.FR, bi=FR?null:tcmLado(hom,cod,mun,RB.fc), tr=bi&&[-bi[0],-bi[1]], k=FR?0:.16, inf=.16*RB.t; let h='';
-  if(MR.has('hombro')) h+=mrHuso(fzMix(hom,cod,-.14),fzMix(hom,cod,.46),W.br*1.5,0,1,null,0,inf);
-  if(MR.has('biceps')) h+=mrHuso(hom,cod,W.br*1.08,.14,.86,bi,k,inf);
-  if(MR.has('triceps')) h+=mrHuso(hom,cod,W.br*1.08,.08,.84,tr,k,inf);
-  if(MR.has('antebrazo')) h+=mrHuso(cod,mun,W.an*1.15,.05,.64,null,0,inf*.6);
+  if(MR.has('hombro')) h+=mrHuso(fzMix(hom,cod,-.14),fzMix(hom,cod,.46),W.br*1.75,0,1,null,0,inf);
+  if(MR.has('biceps')) h+=mrHuso(hom,cod,W.br*1.38,.12,.88,bi,k,inf);
+  if(MR.has('triceps')) h+=mrHuso(hom,cod,W.br*1.38,.08,.86,tr,k,inf);
+  if(MR.has('antebrazo')) h+=mrHuso(cod,mun,W.an*1.4,.05,.66,null,0,inf*.6);
   return h }
 function mrPierna(MR,RB,cad,rod,pie,pun,W){ if(!MR.size) return ''; const FR=RB.FR, fem=FR?null:tcmLado(cad,rod,pie,RB.bk), qd=fem&&[-fem[0],-fem[1]], k=FR?0:.14, inf=.14*RB.t; let h='';
-  if(MR.has('cuad')) h+=mrHuso(cad,rod,W.mu*1.12,.1,.9,qd,k,inf);
-  if(MR.has('femoral')) h+=mrHuso(cad,rod,W.mu*1.08,.12,.88,fem,k,inf);
-  if(MR.has('aductor')) h+=mrHuso(cad,rod,W.mu*.95,.06,.72,null,0,inf);
-  if(MR.has('gemelo')){ const ad=FR?null:tcmLado(rod,pie,pun,RB.fc), gm=ad&&[-ad[0],-ad[1]]; h+=mrHuso(rod,pie,W.pi*1.2,.06,.6,gm,FR?0:.2,inf) }
+  if(MR.has('cuad')) h+=mrHuso(cad,rod,W.mu*1.32,.08,.9,qd,k,inf);
+  if(MR.has('femoral')) h+=mrHuso(cad,rod,W.mu*1.3,.1,.9,fem,k,inf);
+  if(MR.has('aductor')) h+=mrHuso(cad,rod,W.mu*1.15,.06,.74,null,0,inf);
+  if(MR.has('gemelo')){ const ad=FR?null:tcmLado(rod,pie,pun,RB.fc), gm=ad&&[-ad[0],-ad[1]]; h+=mrHuso(rod,pie,W.pi*1.45,.05,.62,gm,FR?0:.2,inf) }
   return h }
 function mrTorso(MR,RB,P){ if(!MR.size) return ''; const {tp,anch,Ls,FR}=RB, inf=.12*RB.t, A=f=>anch(f)[0], B=f=>anch(f)[1], M2=f=>(anch(f)[0]+anch(f)[1])/2; let h='';
   const lin=(a,b)=>`<line x1="${mrF(a[0])}" y1="${mrF(a[1])}" x2="${mrF(b[0])}" y2="${mrF(b[1])}" stroke="#f3e5d3" stroke-width=".55" stroke-linecap="round" opacity=".9"/>`;
@@ -5064,11 +5064,11 @@ function mrTorso(MR,RB,P){ if(!MR.size) return ''; const {tp,anch,Ls,FR}=RB, inf
     if(MR.has('gluteo')) for(const sg of [1,-1]) h+=mrHuso(tp(.84,2.4*sg),tp(1.1,2.7*sg),4.6,0,1,null,0,inf);
   } else {
     if(MR.has('trapecio')) h+=mrHuso(tp(-.14,-B(0)*.2),tp(.32,-B(.32)*.45),B(.1)*.95,0,1,null,0,inf);
-    if(MR.has('pecho')) h+=mrHuso(tp(.05,A(.05)*.45),tp(.42,A(.42)*.45),A(.25)*1.05,0,1,null,0,inf);
-    if(MR.has('espalda')) h+=mrHuso(tp(.1,-B(.1)*.45),tp(.74,-B(.74)*.3),B(.36)*1.1,0,1,null,0,inf);
-    if(MR.has('abdomen')){ h+=mrHuso(tp(.42,A(.42)*.5),tp(.94,A(.94)*.5),A(.62)*.9,0,1,null,0,inf); for(const f of [.56,.68,.8]) h+=lin(tp(f,A(f)*.12),tp(f,A(f)*.88)) }
+    if(MR.has('pecho')) h+=mrHuso(tp(.05,A(.05)*.45),tp(.42,A(.42)*.45),A(.25)*1.3,0,1,null,0,inf);
+    if(MR.has('espalda')) h+=mrHuso(tp(.1,-B(.1)*.45),tp(.74,-B(.74)*.3),B(.36)*1.3,0,1,null,0,inf);
+    if(MR.has('abdomen')){ h+=mrHuso(tp(.42,A(.42)*.5),tp(.94,A(.94)*.5),A(.62)*1.1,0,1,null,0,inf); for(const f of [.56,.68,.8]) h+=lin(tp(f,A(f)*.12),tp(f,A(f)*.88)) }
     if(MR.has('lumbar')) h+=mrHuso(tp(.6,-B(.6)*.55),tp(.96,-B(.96)*.55),B(.8)*.7,0,1,null,0,inf);
-    if(MR.has('gluteo')) h+=mrHuso(tp(.78,-B(.78)*.55),fzAdd(fzMix(P.p,P.k,.28),[RB.bk,B(.98)*.45]),7,0,1,null,0,inf);
+    if(MR.has('gluteo')) h+=mrHuso(tp(.78,-B(.78)*.55),fzAdd(fzMix(P.p,P.k,.28),[RB.bk,B(.98)*.45]),8.4,0,1,null,0,inf);
   }
   return h }
 /* v76 · el personaje con cuerpo: piel, remera y short (hombre) o top y calzas con colita (mujer); los mismos movimientos de siempre */
