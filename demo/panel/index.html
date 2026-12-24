@@ -2678,6 +2678,16 @@ html.ui43-panel .ui43-sidebar button:focus-visible{outline:2px solid var(--teal)
 @media(max-width:760px){html.ui43-panel .ui43-content .ui43-sociostable tr.rowlink>td{border:0;border-radius:0;box-shadow:none}}
 
 /* UI43-CSS-END */
+/* v100 · cuota pausada por el profe: solo Cuota y Gimnasio */
+.nav.y100nav{grid-template-columns:repeat(2,1fr)}
+.nav.y100nav .ind{width:calc((100% - 12px)/2)}
+.y100st{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.y100st .y100top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.y100st .big,.y100st .sub{margin:0}
+.y100pago{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.y100pago span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.y100pago small{color:var(--muted);font-size:13px}
+.y100no{margin:0;color:var(--muted);font-size:14px}
 /* v98 · Biblioteca de ejercicios */
 .seg3{grid-template-columns:1fr 1fr 1fr}
 .seg3::before{width:calc((100% - 6px) / 3)!important}
@@ -4815,7 +4825,7 @@ document.addEventListener('touchend',subSwFin,{capture:true});document.addEventL
 /* ---------- Deslizar a izquierda/derecha para cambiar de sección ---------- */
 let SW=null;
 document.addEventListener('touchstart',e=>{
-  const scr=e.target.closest('#app .screen'); if(!scr||S.view!=='socio'||!S.user||S.tab==='perfil'||S.tab==='chat'||S.chSheet||e.touches.length>1) return;
+  const scr=e.target.closest('#app .screen'); if(!scr||S.view!=='socio'||!S.user||S.y100||S.tab==='perfil'||S.tab==='chat'||S.chSheet||e.touches.length>1) return;
   if(e.target.closest('.hscroll,input,textarea,select,label,.timer .rbar')) return;
   const t=e.touches[0]; SW={x:t.clientX,y:t.clientY,scr,dir:0,dx:0,t:Date.now()};
 },{passive:true});
@@ -6533,6 +6543,7 @@ function screenPendiente(logo){
 /* ---------- Novedades del panel: se muestran una sola vez después de cada actualización ----------
    Al publicar una versión nueva del panel, agregá arriba su entrada con el número que va a tener. */
 const NOVEDADES=[
+  {v:'1.1.84',t:'Cuota en pausa: la app del socio queda limitada',items:[['⏸','Cuando pausás la cuota de este mes desde la ficha, el socio entra a la app y ve solo su cuota, los pagos que hizo y la información del gimnasio.'],['▶','Cuando la reanuda, le sacás la pausa o registrás el pago, vuelve a tener toda la app.'],['👤','Si el socio se pausa solo, la app le sigue funcionando completa.']]},
   {v:'1.1.83',t:'El músculo que trabaja, a la vista',items:[['💪','Vuelve tu personaje de siempre, y ahora en cada ejercicio se ve dibujado el músculo que trabajás, en rojo, y cómo se contrae.']]},
   {v:'1.1.82',t:'Biblioteca de ejercicios',items:[['📚','En Rutina hay una pestaña nueva, Biblioteca: todos los ejercicios en 3D con el músculo que trabajan.'],['🔎','Buscá por ejercicio, músculo o equipo, o filtrá por músculo (pecho, espalda, piernas…) y por equipo (mancuernas, barra, máquina…).']]},
   {v:'1.1.81',t:'Ejercicios en 3D',items:[['🧍','Cada ejercicio ahora se ve con un muñeco en 3D y el músculo que trabaja marcado en color.'],['💪','Debajo del nombre del ejercicio te dice qué músculo trabajás.']]},
@@ -6900,7 +6911,7 @@ let bnvSocioEspera=0;
 const bnvSocioVisto=new Map();
 function bnvSocio(){
   const socio=me();
-  if(S.view!=='socio'||S.pendiente||!socio||document.hidden) return;
+  if(S.view!=='socio'||S.pendiente||S.y100||!socio||document.hidden) return;
   const nombre=gTxt(socio.name||S.name);
   if(!nombre) return;
   const clave='s'+socio.dni;
@@ -8028,7 +8039,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   if(d.y46cerrar!=null) return y46Panel(box,'nada');
   if(S.view==='duenio'){                               /* panel: pausar o rechazar el aviso */
     if(d.y46p!=null){ const k=mk(Y,+d.y46p), on=!y46Pausa(DB.socios[S.sel],+d.y46p);
-      return y46Profe('profe_pausar',{p_mes:k,p_on:on},s=>{ const L=(s.pausas||[]).filter(x=>x!==k); if(on) L.push(k); s.pausas=L },on?MES[+d.y46p]+' en pausa: no se cobra':'Se sacó la pausa de '+MES[+d.y46p].toLowerCase()) }
+      return y46Profe('profe_pausar',{p_mes:k,p_on:on},s=>{ const L=(s.pausas||[]).filter(x=>x!==k&&x!=='p'+k); if(on) L.push(k,'p'+k); s.pausas=L },on?MES[+d.y46p]+' en pausa: no se cobra'+(+d.y46p===M?' y su app queda limitada':''):'Se sacó la pausa de '+MES[+d.y46p].toLowerCase()) }
     if(d.y46rech!=null){ const k=mk(Y,+d.y46rech);
       return y46Profe('profe_aviso_quitar',{p_mes:k},s=>{ const A=Object.assign({},s.avisos||{}); delete A[k]; s.avisos=A },'Aviso borrado: '+MES[+d.y46rech].toLowerCase()+' vuelve a figurar sin pagar') }
     return }
@@ -8042,7 +8053,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 function y46PBtn(s,i,c){ if(esFam(s)||!s.plan) return ''; const on=y46Pausa(s,i);
   if(!s.pagos[mk(Y,i)]&&c==='pend') return `<button type="button" class="mdebe y46pb y46no" data-y46rech="${i}" title="El pago no llegó: se borra el aviso y vuelve a figurar sin pagar">No llegó</button>`;
   if(s.pagos[mk(Y,i)]||c==='na'||c==='baja') return '<span class="mdebe y46pb ph" aria-hidden="true">Pausa</span>';
-  return `<button type="button" class="mdebe y46pb ${on?'on':''}" data-y46p="${i}" aria-pressed="${on}" title="${on?'Sacar la pausa':'Pausar '+MES[i].toLowerCase()+' (no se cobra)'}"><i aria-hidden="true"></i>Pausa</button>` }
+  return `<button type="button" class="mdebe y46pb ${on?'on':''}" data-y46p="${i}" aria-pressed="${on}" title="${on?'Sacar la pausa':'Pausar '+MES[i].toLowerCase()+' (no se cobra'+(i===M?' y la app del socio queda limitada':'')+')'}"><i aria-hidden="true"></i>Pausa</button>` }
 /* ---------- lote 47: dar de baja la cuota ---------- */
 const y47Num=k=>{ const [y,m]=String(k||'').split('-').map(Number); return y*12+m };
 const y47Mes=k=>+String(k||'').split('-')[1]||0;
@@ -8470,6 +8481,37 @@ function dashSoltar(){ const d=dashDr; if(!d) return; dashDr=null;
   const orden=[...d.dash.children].map(w=>w.dataset.dw); S.dashEd.sort((a,b)=>orden.indexOf(a.id)-orden.indexOf(b.id)); dashBar() }
 document.addEventListener('pointerup',dashSoltar); document.addEventListener('pointercancel',dashSoltar);
 
+/* v100 · el profe pausó la cuota de este mes: el socio ve solo la cuota, sus pagos y el gimnasio */
+function y100Lim(s){ const k=mk(Y,M); return !!(S.view==='socio'&&s&&s.plan&&!esFam(s)&&y46Pausa(s,M)&&(s.pausas||[]).includes('p'+k)&&!s.pagos[k]&&!y47Baja(s,M)) }
+function y100Pagos(s){ return Object.entries(s.pagos||{}).filter(x=>x[1]).map(([k,p])=>{ const [y,m]=k.split('-').map(Number); return {y,m,p} }).sort((a,b)=>b.y-a.y||b.m-a.m) }
+function y100Cuota(s){ const L=y100Pagos(s), mes=MES[M].toLowerCase();
+  return `<h2>Tu cuota</h2>
+  <section class="status pause y100st"><div class="y100top"><span class="lab">Cuota de ${mes}</span><span class="pill pause">En pausa</span></div>
+    <span class="big">Tu cuota está en pausa <span aria-hidden="true">⏸</span></span>
+    <span class="sub num">${esc(s.plan)} · ${fmt(s.precio)}</span>
+    <span class="sub">Tu gimnasio la pausó. Reanudala para volver a usar toda la app.</span>
+    <button type="button" class="btn" data-y46pausa="${M}" data-on="0">▶ Reanudar mi cuota</button></section>
+  <section class="card"><div class="ttl"><b>Tus pagos</b><span class="num">${L.length===1?'1 pago':L.length+' pagos'}</span></div>
+    ${L.length?L.map(x=>`<div class="y100pago"><span><b>${MES[x.m]} ${x.y}</b><small>Pagado${x.p.fecha?' el '+esc(x.p.fecha):''}${x.p.medio?' · '+esc(x.p.medio):''}</small></span><b class="num">${x.p.monto!=null?fmt(x.p.monto):''}</b></div>`).join(''):'<p class="y100no">Todavía no tenés pagos registrados.</p>'}</section>
+  <button class="btn ghost logout" id="logout">Cerrar sesión</button>` }
+function y100Entrar(){ S.y100=true; S.chSheet=false; S.sw.run=false; S.rest.run=false; S.lastTab=null;
+  document.querySelectorAll('dialog[open]').forEach(d=>{ try{ d.close() }catch(e){} }); document.querySelectorAll('.actw,.fcrop').forEach(x=>x.remove()) }
+function y100Salir(){ S.y100=false; S.tab='inicio'; S.lastTab=null; S.forceTop=true;
+  if(CLOUD) setTimeout(()=>{ loadAll().then(()=>render(true)).catch(()=>{}) },2500) }   /* la base vuelve a dar rutina, chat y progresos */
+const y100RenderSocio=renderSocio;
+renderSocio=function(){ const s=S.user&&!c2EsPend()?me():null;
+  if(!y100Lim(s)){ if(S.y100) y100Salir(); return y100RenderSocio.apply(this,arguments) }
+  if(!S.y100) y100Entrar();
+  const T=[['cuotas','Cuota'],['gimnasio','Gimnasio']]; if(!T.some(t=>t[0]===S.tab)) S.tab='cuotas'; S.y47ver=false;
+  const ix=k=>Math.max(0,T.findIndex(t=>t[0]===k)), ti=ix(S.tab), pi=ix(S.lastTab||S.tab);
+  const prev=document.querySelector('#app .screen'), same=prev&&prev.id==='scr-'+S.tab, keep=same?prev.scrollTop:0;
+  $('#app').innerHTML=`<div class="phone"><div class="sbar" aria-hidden="true"><span class="num">9:41</span><span class="sicons"><i></i><i></i><i></i><b></b></span></div>
+  <header class="apphead"><img src="${document.querySelector('.brand img').src}" alt=""><div class="wm"><b>Gimnasio</b><span>DEMO</span></div></header>
+  <div class="screen ${same?'':'enter '+(ti>pi?'fromr':ti<pi?'froml':'')}" id="scr-${S.tab}">${S.tab==='gimnasio'?screenGimnasio():y100Cuota(s)}</div>
+  <nav class="nav y100nav" aria-label="Secciones"><span class="ind" style="--x:${pi}"></span>${T.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICONS[k]}<span>${l}</span></button>`).join('')}</nav></div>`;
+  const scr=document.querySelector('#app .screen'); if(S.forceTop){ S.forceTop=false; scr.scrollTop=0 } else scr.scrollTop=keep;
+  if(pi!==ti){ const ind=document.querySelector('.nav .ind'); void ind.offsetWidth; ind.style.setProperty('--x',ti) }
+  S.indFrom=null; S.lastTab=S.tab };
 function render(quieto){ if(CLOUD&&!S.ready){$('#app').innerHTML=splash();return}
   const y=scrollY; const fa=document.activeElement, fid=fa&&fa.id;
   const inicio=fa?.selectionStart, fin=fa?.selectionEnd, direccion=fa?.selectionDirection;
@@ -8587,7 +8629,7 @@ async function cargarChat(dado){ if(!CLOUD||!sb) return;
 function chRefrescar(dePush){
   const yoSocio=S.view==='socio'&&S.user, enChat=yoSocio&&(S.tab==='chat'||(S.tab==='inicio'&&S.chSheet)), enPanel=S.view==='duenio'&&S.pro&&S.ptabP==='mensajes';
   if(dePush){ const c1v=yoSocio?null:c1xChatFn(), nuevos=MSGS.filter(m=>m.nuevo&&(yoSocio?m.de==='profe':m.de==='socio'&&c1v(m.k)));
-    if(nuevos.length&&!enChat&&!(enPanel&&S.chSel===nuevos[nuevos.length-1].k)) toast(yoSocio?'💬 Te respondió '+(nuevos[nuevos.length-1].autor||'tu profe'):'💬 Mensaje nuevo de '+(nuevos[nuevos.length-1].autor||'un socio')) }
+    if(nuevos.length&&!S.y100&&!enChat&&!(enPanel&&S.chSel===nuevos[nuevos.length-1].k)) toast(yoSocio?'💬 Te respondió '+(nuevos[nuevos.length-1].autor||'tu profe'):'💬 Mensaje nuevo de '+(nuevos[nuevos.length-1].autor||'un socio')) }
   const lst=document.getElementById('chatlist');
   if((enChat||(enPanel&&S.chSel))&&lst){ const k=enChat?chK(me()):S.chSel, L=MSGS.filter(m=>m.k===k);
     const alFinal=lst.scrollHeight-lst.clientHeight-lst.scrollTop<60, posicion=lst.scrollTop;
@@ -8724,7 +8766,7 @@ function screenGimnasio(){
   ${svHtml()}
   ${horariosHtml()}${proximosCierres()||'<section class="card"><h3>Próximos cierres</h3><p>No hay cierres programados.</p></section>'}
   ${esFam(s)?`<section class="card famcard"><div class="famico" aria-hidden="true">🧹</div><b>Cómo pagar</b><p>No pagás cuota. ${famChiste()}</p></section>`:`<section class="card">${comoPagarHtml(monto)}</section>`}
-  ${sugCard()}</div>`}
+  ${S.y100?'':sugCard()}</div>`}
 
 /* v77 · equipo del gimnasio: el dueño primero y los profes abajo; lo arma el dueño en el panel (Info del gimnasio) */
 function eqNorm(x){ return {n:gTxt(x&&x.n).slice(0,60),r:gTxt(x&&x.r).slice(0,60),b:gTxt(x&&x.b).slice(0,300)} }
